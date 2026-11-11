@@ -6,7 +6,18 @@
 - Raised by moni and by every family's own failures; explained by lens; worked by the ITIL practice (isvf, isvm).
 - The design: [ao-ao/docs/md/problem-substrate.md](../ao-ao/docs/md/problem-substrate.md).
 
-## State
+## What is here
 
-- Nothing is built here yet.
-- The first step moves moni's problem code in unchanged, behind the same tests: the problem type, acknowledgement, escalation, maintenance and topology suppression, grouping through msgh's correlator (`ao-moni/lib/engine/escalate`, `ao-moni/lib/core`).
+| Crate | What it holds |
+|---|---|
+| `probl-lib-core` | the vocabulary: `Problem`, `Severity`, `HealthState` and the `Transition` that opens or closes a problem, `AssetRow` (the dependencies topology suppression reads), `MaintenanceWindow` |
+| `probl-lib-escalate` | the lifecycle: open and resolve from a transition, acknowledge, escalation levels by delay, maintenance and topology suppression, grouping through msgh's correlator, the problem as a msgh event |
+
+- Both came from moni unchanged, with their tests; moni re-exports them (`moni-lib-core`, `moni-lib-engine-escalate`), so its callers did not change.
+- `cargo test --workspace` runs the tests.
+
+## Not here yet
+
+- The acknowledgements and open problems on disk: still moni's (`$AO_DATA/moni/watch/state.json`, `acks.jsonl`).
+- The problem definitions, the known-error database and the ITIL view (isvf's problem practice, on its work-in-progress branch).
+- A command, a GUI window, other families raising occurrences.

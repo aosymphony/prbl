@@ -1,0 +1,23 @@
+# Standalone workspace for ao-probl (the problem substrate).
+# Cross-repo deps resolve via git tags; local co-dev overrides live
+# in the gitignored .cargo/config.toml [patch] blocks.
+[workspace]
+resolver = "2"
+members = [
+    "lib/core",
+    "lib/escalate",
+]
+
+[workspace.package]
+version      = "1.0.0"
+edition      = "2021"
+rust-version = "1.94.1"
+license      = "Proprietary"
+authors      = ["AOmation GmbH <info@aomation.de>"]
+readme       = "README.md"
+
+[workspace.dependencies]
+msgh-lib = { git = "https://github.com/bs2910/ao-msgh.git", tag = "v1.0.73" }
+chrono = { version = "0.4", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

@@ -1,0 +1,16 @@
+[package]
+name = "probl-lib-core"
+version      = "1.0.0"
+edition      = { workspace = true }
+description = "AO Platform — the problem vocabulary: Problem, Severity, the state change that opens or closes one, maintenance windows, the assets' dependencies"
+authors      = { workspace = true }
+license      = { workspace = true }
+rust-version = { workspace = true }
+
+[lib]
+name = "probl_lib_core"
+path = "src/lib.rs"
+
+[dependencies]
+chrono.workspace = true
+serde = { workspace = true, features = ["derive"] }
