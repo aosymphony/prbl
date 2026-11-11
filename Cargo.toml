@@ -1,4 +1,4 @@
-# Standalone workspace for ao-probl (the problem substrate).
+# Standalone workspace for ao-prbl (the problem substrate).
 # Cross-repo deps resolve via git tags; local co-dev overrides live
 # in the gitignored .cargo/config.toml [patch] blocks.
 [workspace]

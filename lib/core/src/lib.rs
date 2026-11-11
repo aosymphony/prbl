@@ -1,4 +1,4 @@
-//! # probl-lib-core — what a problem is, for the whole fleet.
+//! # prbl-lib-core — what a problem is, for the whole fleet.
 //!
 //! The problem substrate (ao-ao/docs/md/problem-substrate.md), built from
 //! the observability side: a state change of something watched opens or
@@ -8,7 +8,7 @@
 //!
 //! The vocabulary came from moni (moni-lib-core) on 2026-11-11, unchanged:
 //! moni measures and says the state ([`HealthState`], a [`Transition`]
-//! between two), probl keeps what is wrong. moni re-exports these types.
+//! between two), prbl keeps what is wrong. moni re-exports these types.
 
 #![forbid(unsafe_code)]
 

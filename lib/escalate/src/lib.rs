@@ -1,4 +1,4 @@
-//! # probl-lib-escalate — the problem lifecycle.
+//! # prbl-lib-escalate — the problem lifecycle.
 //!
 //! moved from moni (moni-lib-engine-escalate) on 2026-11-11, unchanged;
 //! moni re-exports it.
@@ -15,7 +15,7 @@
 #![forbid(unsafe_code)]
 
 use chrono::{DateTime, Utc};
-use probl_lib_core::{AssetRow, HealthState, MaintenanceWindow, Problem, Transition};
+use prbl_lib_core::{AssetRow, HealthState, MaintenanceWindow, Problem, Transition};
 use msgh_lib::correlate::{Correlated, Event, RuleSet, Topology};
 
 /// Fold a transition into the open-problem set.
@@ -186,7 +186,7 @@ pub fn correlate_problems(problems: &mut [Problem], rules: &RuleSet, assets: &[A
 #[cfg(test)]
 mod tests {
     use super::*;
-    use probl_lib_core::Severity;
+    use prbl_lib_core::Severity;
 
     fn ts(s: &str) -> DateTime<Utc> {
         s.parse().unwrap()

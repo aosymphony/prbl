@@ -1,7 +1,7 @@
-//! # probl-lib-store — where problems are kept.
+//! # prbl-lib-store — where problems are kept.
 //!
 //! One store per source and scope of what raises problems: moni's general
-//! watch keeps its problems in `$AO_DATA/state/probl/moni/watch`, the watch
+//! watch keeps its problems in `$AO_DATA/state/prbl/moni/watch`, the watch
 //! of a family scope in `…/moni/watch-family-<f>`.
 //!
 //! - `problems.json` — the open problems and their groups as the source last
@@ -21,7 +21,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use chrono::{DateTime, Utc};
-use probl_lib_core::Problem;
+use prbl_lib_core::Problem;
 use serde::{Deserialize, Serialize};
 
 /// One acknowledgement: who said, when, that someone is on the problem of
@@ -61,9 +61,24 @@ impl ProblemStore {
     }
 
     /// The store of a source's scope under the data root:
-    /// `<data>/state/probl/<source>/<scope>`.
+    /// `<data>/state/prbl/<source>/<scope>`.
     pub fn under(data: &Path, source: &str, scope: &str) -> Self {
-        Self::at(data.join("state").join("probl").join(source).join(scope))
+        let store = Self::at(data.join("state").join("prbl").join(source).join(scope));
+        // THE SUBSTRATE WAS NAMED `probl` for its first day (2026-11-11): a
+        // store kept under that name is copied once into its place, never
+        // moved or deleted
+        let old = data.join("state").join("probl").join(source).join(scope);
+        if !store.dir.exists() && old.is_dir() {
+            if let Ok(rd) = fs::read_dir(&old) {
+                let _ = fs::create_dir_all(&store.dir);
+                for e in rd.flatten() {
+                    if e.path().is_file() {
+                        let _ = fs::copy(e.path(), store.dir.join(e.file_name()));
+                    }
+                }
+            }
+        }
+        store
     }
 
     pub fn dir(&self) -> &Path {
@@ -128,7 +143,7 @@ impl ProblemStore {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use probl_lib_core::Severity;
+    use prbl_lib_core::Severity;
 
     fn ack(t: &str) -> Ack {
         Ack { trigger: t.into(), asset: "a".into(), at: "2026-11-11T10:00:00Z".parse().unwrap(), by: "ann".into() }
@@ -142,7 +157,18 @@ mod tests {
         s.acknowledge(&ack("t1")).unwrap();
         s.acknowledge(&ack("t2")).unwrap();
         assert_eq!(s.acks(), vec![ack("t1"), ack("t2")]);
-        assert!(s.dir().ends_with("state/probl/moni/watch"));
+        assert!(s.dir().ends_with("state/prbl/moni/watch"));
+    }
+
+    #[test]
+    fn a_store_kept_under_the_first_name_is_copied_once() {
+        let d = tempfile::tempdir().unwrap();
+        let old = d.path().join("state/probl/moni/watch");
+        fs::create_dir_all(&old).unwrap();
+        fs::write(old.join(ACKS), format!("{}\n", serde_json::to_string(&ack("kept")).unwrap())).unwrap();
+        let s = ProblemStore::under(d.path(), "moni", "watch");
+        assert_eq!(s.acks(), vec![ack("kept")]);
+        assert!(old.join(ACKS).is_file(), "the old store stays");
     }
 
     #[test]

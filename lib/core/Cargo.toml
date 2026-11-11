@@ -1,5 +1,5 @@
 [package]
-name = "probl-lib-core"
+name = "prbl-lib-core"
 version      = "1.0.0"
 edition      = { workspace = true }
 description = "AO Platform — the problem vocabulary: Problem, Severity, the state change that opens or closes one, maintenance windows, the assets' dependencies"
@@ -8,7 +8,7 @@ license      = { workspace = true }
 rust-version = { workspace = true }
 
 [lib]
-name = "probl_lib_core"
+name = "prbl_lib_core"
 path = "src/lib.rs"
 
 [dependencies]

@@ -242,7 +242,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
 
 [[package]]
-name = "probl-lib-core"
+name = "prbl-lib-core"
 version = "1.0.0"
 dependencies = [
  "chrono",
@@ -250,22 +250,22 @@ dependencies = [
 ]
 
 [[package]]
-name = "probl-lib-escalate"
+name = "prbl-lib-escalate"
 version = "1.0.0"
 dependencies = [
  "chrono",
  "msgh-lib",
- "probl-lib-core",
+ "prbl-lib-core",
  "serde_json",
 ]
 
 [[package]]
-name = "probl-lib-store"
+name = "prbl-lib-store"
 version = "1.0.0"
 dependencies = [
  "chrono",
  "msgh-lib",
- "probl-lib-core",
+ "prbl-lib-core",
  "serde",
  "serde_json",
  "tempfile",
