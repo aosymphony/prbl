@@ -1,0 +1,22 @@
+[package]
+name = "probl-lib-store"
+version      = "1.0.0"
+edition      = { workspace = true }
+description = "AO Platform — where problems are kept: the open problems and their groups of one watch, and the acknowledgements, on disk"
+authors      = { workspace = true }
+license      = { workspace = true }
+rust-version = { workspace = true }
+
+[lib]
+name = "probl_lib_store"
+path = "src/lib.rs"
+
+[dependencies]
+probl-lib-core = { path = "../core" }
+chrono.workspace = true
+msgh-lib.workspace = true
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile = "3"

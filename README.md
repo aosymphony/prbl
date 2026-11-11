@@ -11,6 +11,7 @@
 | Crate | What it holds |
 |---|---|
 | `probl-lib-core` | the vocabulary: `Problem`, `Severity`, `HealthState` and the `Transition` that opens or closes a problem, `AssetRow` (the dependencies topology suppression reads), `MaintenanceWindow` |
+| `probl-lib-store` | where problems are kept: a watch's open problems and groups (`problems.json`) and the acknowledgements (`acks.jsonl`) under `$AO_DATA/state/probl/<source>/<scope>`; the first use copies the source's old acknowledgements once |
 | `probl-lib-escalate` | the lifecycle: open and resolve from a transition, acknowledge, escalation levels by delay, maintenance and topology suppression, grouping through msgh's correlator, the problem as a msgh event |
 
 - Both came from moni unchanged, with their tests; moni re-exports them (`moni-lib-core`, `moni-lib-engine-escalate`), so its callers did not change.
@@ -18,6 +19,6 @@
 
 ## Not here yet
 
-- The acknowledgements and open problems on disk: still moni's (`$AO_DATA/moni/watch/state.json`, `acks.jsonl`).
+- The GUI's health and problems windows still read moni's watch state (`$AO_DATA/moni/watch/state.json`), which keeps its own working copy of the open problems.
 - The problem definitions, the known-error database and the ITIL view (isvf's problem practice, on its work-in-progress branch).
 - A command, a GUI window, other families raising occurrences.
