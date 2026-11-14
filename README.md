@@ -10,9 +10,9 @@
 
 | Crate | What it holds |
 |---|---|
-| `prbl-lib-core` | the vocabulary: `Problem`, `Severity`, `HealthState` and the `Transition` that opens or closes a problem, `AssetRow` (the dependencies topology suppression reads), `MaintenanceWindow` |
+| `prbl-lib-core` | the vocabulary: `Problem`, `Severity`, `HealthState` and the `Transition` that opens or closes a problem, `AssetRow` (the dependencies topology suppression reads), `MaintenanceWindow`; the problem's own fold — `apply_transition` (open and resolve from a transition), `acknowledge` |
 | `prbl-lib-store` | where problems are kept: a watch's open problems and groups (`problems.json`) and the acknowledgements (`acks.jsonl`) under `$AO_DATA/state/prbl/<source>/<scope>`; the first use copies the source's old acknowledgements once |
-| `prbl-lib-escalate` | the lifecycle: open and resolve from a transition, acknowledge, escalation levels by delay, maintenance and topology suppression, grouping through msgh's correlator, the problem as a msgh event |
+| `prbl-lib-escalate` | what is done about an open problem (closed, prbl.enterprise): escalation levels by delay, maintenance and topology suppression, grouping through msgh's correlator, the problem as a msgh event; re-exports the core's fold |
 
 - Both came from moni unchanged, with their tests; moni re-exports them (`moni-lib-core`, `moni-lib-engine-escalate`), so its callers did not change.
 - `cargo test --workspace` runs the tests.

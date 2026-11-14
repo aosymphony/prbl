@@ -14,51 +14,15 @@
 
 #![forbid(unsafe_code)]
 
+// THE PROBLEM'S OWN FOLD (open, resolve, acknowledge) is the open core's
+// (prbl-lib-core, open/closed split step 2: the open moni opens and closes
+// its problems without the escalation); re-exported, so this crate's
+// callers keep naming it from here.
+pub use prbl_lib_core::{acknowledge, apply_transition};
+
 use chrono::{DateTime, Utc};
-use prbl_lib_core::{AssetRow, HealthState, MaintenanceWindow, Problem, Transition};
+use prbl_lib_core::{AssetRow, MaintenanceWindow, Problem};
 use msgh_lib::correlate::{Correlated, Event, RuleSet, Topology};
-
-/// Fold a transition into the open-problem set.
-/// Into `Problem` → open (idempotent per trigger+asset); out of
-/// `Problem` → resolve any open problem.
-pub fn apply_transition(open: &mut Vec<Problem>, tr: &Transition) {
-    let key = |p: &Problem| p.trigger_id == tr.trigger_id && p.asset == tr.asset && p.resolved_at.is_none();
-    match tr.to {
-        HealthState::Problem => {
-            if !open.iter().any(key) {
-                open.push(Problem {
-                    trigger_id: tr.trigger_id.clone(),
-                    asset: tr.asset.clone(),
-                    severity: tr.severity,
-                    opened_at: tr.at,
-                    acknowledged_at: None,
-                    resolved_at: None,
-                    suppressed: None,
-                    group: None,
-                });
-            }
-        }
-        HealthState::Ok | HealthState::Unknown => {
-            if let Some(p) = open.iter_mut().find(|p| key(p)) {
-                p.resolved_at = Some(tr.at);
-            }
-        }
-    }
-}
-
-/// Acknowledge an open problem. Returns false when nothing matched.
-pub fn acknowledge(open: &mut [Problem], trigger_id: &str, asset: &str, at: DateTime<Utc>) -> bool {
-    match open
-        .iter_mut()
-        .find(|p| p.trigger_id == trigger_id && p.asset == asset && p.resolved_at.is_none())
-    {
-        Some(p) if p.acknowledged_at.is_none() => {
-            p.acknowledged_at = Some(at);
-            true
-        }
-        _ => false,
-    }
-}
 
 /// Which escalation level (0-based) an open, unacknowledged problem
 /// has reached at `now`, given the per-level delays in seconds.
@@ -186,7 +150,7 @@ pub fn correlate_problems(problems: &mut [Problem], rules: &RuleSet, assets: &[A
 #[cfg(test)]
 mod tests {
     use super::*;
-    use prbl_lib_core::Severity;
+    use prbl_lib_core::{HealthState, Severity, Transition};
 
     fn ts(s: &str) -> DateTime<Utc> {
         s.parse().unwrap()
@@ -201,25 +165,6 @@ mod tests {
             at: ts(at),
             severity: Severity::Critical,
         }
-    }
-
-    #[test]
-    fn open_is_idempotent_and_resolve_closes() {
-        let mut open = Vec::new();
-        apply_transition(&mut open, &tr("2026-08-15T00:00:00Z", HealthState::Problem));
-        apply_transition(&mut open, &tr("2026-08-15T00:01:00Z", HealthState::Problem));
-        assert_eq!(open.len(), 1, "re-opening the same problem must not duplicate");
-        apply_transition(&mut open, &tr("2026-08-15T00:10:00Z", HealthState::Ok));
-        assert_eq!(open[0].resolved_at, Some(ts("2026-08-15T00:10:00Z")));
-    }
-
-    #[test]
-    fn ack_only_hits_the_open_problem_once() {
-        let mut open = Vec::new();
-        apply_transition(&mut open, &tr("2026-08-15T00:00:00Z", HealthState::Problem));
-        assert!(acknowledge(&mut open, "t1", "a1", ts("2026-08-15T00:05:00Z")));
-        assert!(!acknowledge(&mut open, "t1", "a1", ts("2026-08-15T00:06:00Z")), "double ack");
-        assert!(!acknowledge(&mut open, "tX", "a1", ts("2026-08-15T00:05:00Z")), "wrong trigger");
     }
 
     #[test]
@@ -263,17 +208,6 @@ mod tests {
         apply_maintenance(&mut open, &windows);
         assert_eq!(open[0].suppressed.as_deref(), Some("maintenance:patch-night"));
         assert!(open[1].suppressed.is_none(), "opened after the window");
-    }
-
-    #[test]
-    fn ack_guards_are_conjunctive_and_resolved_blocks_ack() {
-        let mut open = Vec::new();
-        apply_transition(&mut open, &tr("2026-08-15T00:00:00Z", HealthState::Problem));
-        // wrong ASSET with the right trigger must NOT ack
-        assert!(!acknowledge(&mut open, "t1", "aX", ts("2026-08-15T00:05:00Z")));
-        // resolve, then ack must fail
-        apply_transition(&mut open, &tr("2026-08-15T00:06:00Z", HealthState::Ok));
-        assert!(!acknowledge(&mut open, "t1", "a1", ts("2026-08-15T00:07:00Z")));
     }
 
     #[test]
