@@ -4,7 +4,7 @@
 
 - Built from the observability side (user 2026-11-11: "observability side is better than the itil side"); the ITIL practice is one of its users.
 - Raised by moni and by every family's own failures; explained by lens; worked by the ITIL practice (isvf, isvm).
-- The design: [ao-ao/docs/md/problem-substrate.md](../ao-ao/docs/md/problem-substrate.md).
+- The design: [ao-ao/docs/md/problem-substrate.md](../ao/docs/md/problem-substrate.md).
 
 ## What is here
 
