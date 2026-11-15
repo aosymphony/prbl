@@ -250,16 +250,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "prbl-lib-escalate"
-version = "1.0.0"
-dependencies = [
- "chrono",
- "msgh-lib",
- "prbl-lib-core",
- "serde_json",
-]
-
-[[package]]
 name = "prbl-lib-store"
 version = "1.0.0"
 dependencies = [
