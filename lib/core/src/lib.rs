@@ -46,7 +46,7 @@ pub enum HealthState {
 
 /// One row of the state-transition LEDGER — the compact live
 /// artifact availability/SLA arithmetic runs on, and the part of
-/// live data that ALWAYS archives into lens.
+/// live data that ALWAYS archives into obsv.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Transition {
     pub trigger_id: String,
