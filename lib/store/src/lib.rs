@@ -115,7 +115,7 @@ impl ProblemStore {
             .append(true)
             .open(&p)
             .map_err(|e| format!("{}: {e}", p.display()))?;
-        writeln!(f, "{line}").and_then(|_| f.sync_all()).map_err(|e| format!("{}: {e}", p.display()))
+        f.write_all(format!("{line}\n").as_bytes()).and_then(|_| f.sync_all()).map_err(|e| format!("{}: {e}", p.display()))
     }
 
     /// Save the open problems and their groups (atomically).
