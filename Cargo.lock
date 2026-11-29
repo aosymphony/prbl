@@ -68,7 +68,7 @@ checksum = "773648b94d0e5d620f64f280777445740e61fe701025087ec8b57f45c791888b"
 [[package]]
 name = "crlt-lib"
 version = "1.0.0"
-source = "git+https://github.com/aosymphony/crlt.git?tag=v1.1.33#4774ca195f7a74b86519d3b03c27a127db598163"
+source = "git+https://github.com/aosymphony/crlt.git?tag=v1.1.34#03657ecd057d11c30882230a9b5ad48a8d718d76"
 dependencies = [
  "chrono",
  "serde",
@@ -223,7 +223,7 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 [[package]]
 name = "msgh-lib"
 version = "0.1.0"
-source = "git+https://github.com/aosymphony/msgh.git?tag=v1.1.33#599ce8d0fa3d546e7e5269525a768575f34a7ab8"
+source = "git+https://github.com/aosymphony/msgh.git?tag=v1.1.34#77309b83988fe9c02892cf67db77891703d57120"
 dependencies = [
  "chrono",
  "crlt-lib",
