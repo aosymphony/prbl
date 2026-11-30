@@ -68,7 +68,7 @@ checksum = "773648b94d0e5d620f64f280777445740e61fe701025087ec8b57f45c791888b"
 [[package]]
 name = "crlt-lib"
 version = "1.0.0"
-source = "git+https://github.com/aosymphony/crlt.git?tag=v1.1.37#2e5d68b4b737681c4432c5f5846943306735af1a"
+source = "git+https://github.com/aosymphony/crlt.git?tag=v1.1.38#a657025c342f110d0454c0c077c7644ce89b4982"
 dependencies = [
  "chrono",
  "serde",
@@ -103,6 +103,14 @@ name = "find-msvc-tools"
 version = "0.1.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1c66915cc5391097de7a2b0b972e8505aa33c0df401fd3a6811dbdb32881ba48"
+
+[[package]]
+name = "fndn-prim"
+version = "1.0.0"
+source = "git+https://github.com/aosymphony/fndn.git?tag=v1.1.38#3dfd2ac3664d18ad9261173eaf5ac96dd6d4337c"
+dependencies = [
+ "libc",
+]
 
 [[package]]
 name = "futures-core"
@@ -223,10 +231,11 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 [[package]]
 name = "msgh-lib"
 version = "0.1.0"
-source = "git+https://github.com/aosymphony/msgh.git?tag=v1.1.37#d7d97b7088d799d51b980e854cd37dded19bf0e7"
+source = "git+https://github.com/aosymphony/msgh.git?tag=v1.1.38#89f9d37468037829631a374245fcede4bafa020a"
 dependencies = [
  "chrono",
  "crlt-lib",
+ "fndn-prim",
  "serde",
  "serde_json",
  "serde_yaml",
