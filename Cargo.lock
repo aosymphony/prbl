@@ -68,7 +68,7 @@ checksum = "773648b94d0e5d620f64f280777445740e61fe701025087ec8b57f45c791888b"
 [[package]]
 name = "crlt-lib"
 version = "1.0.0"
-source = "git+https://github.com/aosymphony/crlt.git?tag=v1.1.54#75cb75317c5787e89ebdd4b6c68f74329cc6ffc4"
+source = "git+https://github.com/aosymphony/crlt.git?tag=v1.1.55#8c5e48324bca88a8b5a1b880e1a558541ec9ff77"
 dependencies = [
  "chrono",
  "serde",
@@ -107,7 +107,7 @@ checksum = "1c66915cc5391097de7a2b0b972e8505aa33c0df401fd3a6811dbdb32881ba48"
 [[package]]
 name = "fndn-prim"
 version = "1.0.0"
-source = "git+https://github.com/aosymphony/fndn.git?tag=v1.1.54#feef42ea5785ae8bed40d3a58d4b9c6d1d9f9c4b"
+source = "git+https://github.com/aosymphony/fndn.git?tag=v1.1.55#8649e0605b5dbb5ce5d701233ffc6d2ce45c6055"
 dependencies = [
  "libc",
 ]
@@ -231,7 +231,7 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 [[package]]
 name = "msgh-lib"
 version = "0.1.0"
-source = "git+https://github.com/aosymphony/msgh.git?tag=v1.1.54#1678e14287b60c0c24e0d0c6755063e075fed0be"
+source = "git+https://github.com/aosymphony/msgh.git?tag=v1.1.55#8cf663dca8a6f3b8df8ea22b9c95c61bb5ff2ce9"
 dependencies = [
  "chrono",
  "crlt-lib",
