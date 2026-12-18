@@ -3,7 +3,7 @@
 **Every problem in one place: what makes a condition a problem, the occurrences it opens, the problems behind them, the known errors, and the ledger of every change.**
 
 - Built from the observability side (user 2026-11-11: "observability side is better than the itil side"); the ITIL practice is one of its users.
-- Raised by moni and by every family's own failures; explained by obsv; worked by the ITIL practice (ifsv, icsv).
+- Raised by moni and by every family's own failures; explained by obsv; worked by the ITIL practice (icsf, icsm).
 - The design: [ao-ao/docs/md/problem-substrate.md](../ao/docs/md/problem-substrate.md).
 
 ## What is here
@@ -20,7 +20,7 @@
 ## Not here yet
 
 - The GUI's health and problems windows still read moni's watch state (`$AO_DATA/moni/watch/state.json`), which keeps its own working copy of the open problems.
-- The problem definitions, the known-error database and the ITIL view (ifsv's problem practice, on its work-in-progress branch).
+- The problem definitions, the known-error database and the ITIL view (icsf's problem practice, on its work-in-progress branch).
 - A command, a GUI window, other families raising occurrences.
 
 ## Diagrams
