@@ -1,4 +1,4 @@
-# ao-prbl — the problem substrate
+# prbl — the problem substrate
 
 **Every problem in one place: what makes a condition a problem, the occurrences it opens, the problems behind them, the known errors, and the ledger of every change.**
 
