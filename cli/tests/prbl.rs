@@ -74,7 +74,7 @@ fn a_raise_opens_once_resolves_and_is_listed() {
     let o = &l["occurrences"][0];
     assert_eq!((o["source"].as_str(), o["scope"].as_str(), o["severity"].as_str(), o["state"].as_str()), (Some("backup"), Some("raised"), Some("critical"), Some("open")));
 
-    let dry = e.ok(&["raise", "occurrence", "--source", "backup", "--key", "copy", "--asset", "nas1", "--state", "ok", "--dry-run"]);
+    let dry = e.ok(&["raise", "occurrence", "--source", "backup", "--key", "copy", "--asset", "nas1", "--state", "ok", "--dry-run", "true"]);
     assert!(dry.contains("would be resolved"), "{dry}");
     assert_eq!(e.json(&["list", "occurrences", "--json", "true"])["count"], 2, "the dry run resolved nothing");
     assert!(e.raise("copy", "nas1", "ok").contains("PRBL1006I resolved"));
