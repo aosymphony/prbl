@@ -9,12 +9,18 @@
 //!   never sees half of it.
 //! - `acks.jsonl` — the acknowledgements, one per line, appended and synced;
 //!   the source applies them to its open problems.
+//! - `ledger.jsonl` — every change of every occurrence, who and when
+//!   ([`ledger`]): opened, resolved, acknowledged, noted, suppressed,
+//!   grouped, attributed, evidence.
 //!
 //! THE FIRST USE ADOPTS what the source kept itself before (moni's
 //! `acks.jsonl` in its watch directory): it is COPIED once, never moved or
 //! deleted — the old file stays the user's.
 
 #![forbid(unsafe_code)]
+
+pub mod ledger;
+pub use ledger::{replay, Entry, Filter, Kind};
 
 use std::fs::{self, OpenOptions};
 use std::io::Write;
@@ -115,7 +121,8 @@ impl ProblemStore {
             .append(true)
             .open(&p)
             .map_err(|e| format!("{}: {e}", p.display()))?;
-        f.write_all(format!("{line}\n").as_bytes()).and_then(|_| f.sync_all()).map_err(|e| format!("{}: {e}", p.display()))
+        f.write_all(format!("{line}\n").as_bytes()).and_then(|_| f.sync_all()).map_err(|e| format!("{}: {e}", p.display()))?;
+        self.record(&Entry { at: ack.at, kind: Kind::Acknowledged, trigger: ack.trigger.clone(), asset: ack.asset.clone(), by: ack.by.clone(), severity: None, text: String::new() })
     }
 
     /// Save the open problems and their groups (atomically).
