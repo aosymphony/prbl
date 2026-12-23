@@ -1,0 +1,31 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-prbl-list-recurring 1  "aoex-prbl-list-recurring " 
+.SH NAME
+aoex\-prbl\-list\-recurring \- What went wrong more than once: the openings per source and key, with reopenings, assets, first and last seen
+.SH SYNOPSIS
+\fBaoex\-prbl\-list\-recurring\fR [\fB\-\-days\fR] [\fB\-\-min\fR] [\fB\-\-source\fR] [\fB\-\-json\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+What went wrong more than once: the openings per source and key, with reopenings, assets, first and last seen.
+.PP
+Counted from the ledgers. The same key on several assets is one recurring thing; a reopening is an opening on an asset where it had been resolved before. The JSON also carries the openings per day (the trend). Exit 0; 3 the store does not hold.
+.SH OPTIONS
+.TP
+\fB\-\-days\fR \fI<RECURRENCE_DAYS>\fR [default: 30]
+Over the last so many days
+.TP
+\fB\-\-min\fR \fI<MIN_OPENINGS>\fR [default: 2]
+Only what opened at least so often
+.TP
+\fB\-\-source\fR \fI<PROBLEM_SOURCE>\fR [default: ]
+Only this source\*(Aqs; empty = every source
+.TP
+\fB\-\-json\fR
+JSON instead of the table
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)
+.SH EXTRA
+Examples:
+  aoex prbl list recurring
+  aoex prbl list recurring \-\-days 90 \-\-min 3 \-\-source moni \-\-json true

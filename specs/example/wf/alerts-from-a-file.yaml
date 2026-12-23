@@ -1,0 +1,33 @@
+# AO example workflow — the example IS this file.
+# Run it with: scripts/aoex.sh prbl example alerts-from-a-file
+#
+# A FOREIGN ALERT MANAGER'S ALERTS AS OCCURRENCES: the body of an Alertmanager
+# webhook (two alerts firing, one of them resolved again) judged in a dry
+# run, raised into the store, and read back: what is open, what was resolved,
+# and what opened more than once.
+
+name: alerts-from-a-file
+kind: complex
+group: execute
+card: raise occurrences
+description: |-
+  Raise the alerts of an Alertmanager webhook file as occurrences (dry run first) and read them back: open, resolved, recurring.
+runner: shell
+variables:
+  SOURCE: 'alertmanager'                           # --source: who raises them
+  FILE: '${FIXTURES}/alertmanager-webhook.json'    # --file: the webhook's body
+tasks:
+- name: judge-the-file
+  command: >-
+    aoex prbl raise occurrences --source "${SOURCE}" --file "${FILE}" --dry-run true
+- name: raise-it
+  command: >-
+    aoex prbl raise occurrences --source "${SOURCE}" --file "${FILE}"
+- name: read-it-back
+  command: >-
+    aoex prbl list occurrences --source "${SOURCE}" --state all && aoex prbl list groups --source "${SOURCE}" && aoex prbl list recurring --source "${SOURCE}" --days 36500 --min 1
+edges:
+- from: judge-the-file
+  to: raise-it
+- from: raise-it
+  to: read-it-back

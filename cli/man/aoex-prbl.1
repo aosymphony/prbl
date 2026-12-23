@@ -1,0 +1,37 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-prbl 1  "aoex-prbl 1.0.0" 
+.SH NAME
+aoex\-prbl \- The problem substrate: every problem in one place — the occurrences each source raises (moni\*(Aqs watches, wfen\*(Aqs failed runs, a foreign alert manager), their groups, the ledger of every change and what recurs. The reads change nothing; `raise` opens and resolves an occurrence
+.SH SYNOPSIS
+\fBaoex prbl\fR [\fB\-h\fR|\fB\-\-help\fR] [\fB\-V\fR|\fB\-\-version\fR] <\fIsubcommands\fR>
+.SH DESCRIPTION
+The problem substrate: every problem in one place — the occurrences each source raises (moni\*(Aqs watches, wfen\*(Aqs failed runs, a foreign alert manager), their groups, the ledger of every change and what recurs. The reads change nothing; `raise` opens and resolves an occurrence
+.SH OPTIONS
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.TP
+\fB\-V\fR, \fB\-\-version\fR
+Print version
+.SH SUBCOMMANDS
+.TP
+aoex\-prbl\-list(1)
+List: occurrences — what is wrong, from every source; groups — the occurrences that belong together; recurring — what went wrong more than once
+.TP
+aoex\-prbl\-show(1)
+Show: occurrence — one occurrence with its ledger; group — one group with its occurrences; ledger — every change, who and when
+.TP
+aoex\-prbl\-raise(1)
+Raise: occurrence — open or resolve one occurrence; occurrences — a file of them (an Alertmanager webhook, or JSONL)
+.TP
+aoex\-prbl\-set(1)
+Set a parameter policy (`set policy`)
+.TP
+aoex\-prbl\-get(1)
+Show the stored parameter policies (`get policy`)
+.TP
+aoex\-prbl\-delete(1)
+Delete a named policy (`delete policy`)
+.SH VERSION
+v1.0.0

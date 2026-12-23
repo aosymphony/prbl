@@ -1,0 +1,32 @@
+# AO example workflow — the example IS this file.
+# Run it with: scripts/aoex.sh prbl example set-policy-list-occurrences
+#
+# A PARAMETER POLICY of `prbl list occurrences`: the open critical ones, as
+# JSON for a program that reads them, stored under a name, read back, and its deletion previewed.
+
+name: set-policy-list-occurrences
+kind: complex
+group: govern
+card: set policy
+description: |-
+  Store a parameter policy for `prbl list occurrences` (--severity critical --json), read it back and preview its deletion.
+runner: shell
+variables:
+  COMMAND: 'list occurrences'      # --command: the prbl command the policy is for
+  NAME: 'critical-json'            # --name: the policy's name
+  DESCRIPTION: 'the open critical occurrences as JSON, for a program'  # --description
+tasks:
+- name: set-policy
+  command: >-
+    aoex prbl set policy --command "${COMMAND}" --name "${NAME}" --description "${DESCRIPTION}" --severity critical --json true
+- name: get-policy
+  command: >-
+    aoex prbl get policy --command "${COMMAND}" --name "${NAME}"
+- name: delete-policy
+  command: >-
+    aoex prbl delete policy --command "${COMMAND}" --name "${NAME}" --dry-run true
+edges:
+- from: set-policy
+  to: get-policy
+- from: get-policy
+  to: delete-policy

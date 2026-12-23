@@ -1,0 +1,37 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-prbl-show-ledger 1  "aoex-prbl-show-ledger " 
+.SH NAME
+aoex\-prbl\-show\-ledger \- The ledger: every change of every occurrence, who and when, the oldest first
+.SH SYNOPSIS
+\fBaoex\-prbl\-show\-ledger\fR [\fB\-\-source\fR] [\fB\-\-scope\fR] [\fB\-\-key\fR] [\fB\-\-asset\fR] [\fB\-\-since\fR] [\fB\-\-json\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+The ledger: every change of every occurrence, who and when, the oldest first.
+.PP
+The kinds: opened, resolved, acknowledged, noted, suppressed, grouped, attributed, evidence. Exit 0; 3 \-\-since is not a moment, or the store does not hold.
+.SH OPTIONS
+.TP
+\fB\-\-source\fR \fI<PROBLEM_SOURCE>\fR [default: ]
+Only this source\*(Aqs; empty = every source
+.TP
+\fB\-\-scope\fR \fI<PROBLEM_SCOPE>\fR [default: ]
+Only this scope of a source; empty = every scope
+.TP
+\fB\-\-key\fR \fI<OCCURRENCE_KEY>\fR [default: ]
+Only the entries of this key; empty = every key
+.TP
+\fB\-\-asset\fR \fI<ASSET>\fR [default: ]
+Only the entries of this asset; empty = every asset
+.TP
+\fB\-\-since\fR \fI<SINCE>\fR [default: ]
+Only what happened at or after this moment (RFC 3339, or a day YYYY\-MM\-DD); empty = from the beginning
+.TP
+\fB\-\-json\fR
+JSON instead of the table
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)
+.SH EXTRA
+Examples:
+  aoex prbl show ledger
+  aoex prbl show ledger \-\-source moni \-\-key disk\-full \-\-since 2026\-12\-01T00:00:00Z \-\-json true

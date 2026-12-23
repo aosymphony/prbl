@@ -1,0 +1,32 @@
+[package]
+name = "aoex-prbl"
+version      = { workspace = true }
+edition      = { workspace = true }
+rust-version = { workspace = true }
+license      = { workspace = true }
+authors      = { workspace = true }
+readme       = { workspace = true }
+description = "aoex prbl — the problem substrate's own commands: the occurrences of every source, their groups, the ledger of every change, what recurs, and the raise of an occurrence by a family or a foreign event source"
+publish = false
+
+[[bin]]
+name = "aoex-prbl"
+path = "src/main.rs"
+
+[dependencies]
+prbl-lib-core = { path = "../lib/core" }
+prbl-lib-store = { path = "../lib/store" }
+# the message catalogue's one parse and render (msgh_lib::Catalog)
+msgh-lib.workspace = true
+# THE FLEET POLICY, the generator of the CLI surface spec and the man pages, and REST, as every family
+command-spec = { git = "https://github.com/aosymphony/clap.git", tag = "v1.1.72", features = ["clap-bridge", "generate", "rest"] }
+clap = { version = "4", features = ["derive", "env", "string"] }
+chrono.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile = "3"
+
+[build-dependencies]
+# build.rs: the release it was built from (command_spec::release::stamp)
+command-spec = { git = "https://github.com/aosymphony/clap.git", tag = "v1.1.72" }

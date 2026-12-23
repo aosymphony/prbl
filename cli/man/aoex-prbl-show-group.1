@@ -1,0 +1,28 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-prbl-show-group 1  "aoex-prbl-show-group " 
+.SH NAME
+aoex\-prbl\-show\-group \- One group: its rule, key, root and times, and the occurrences in it
+.SH SYNOPSIS
+\fBaoex\-prbl\-show\-group\fR <\fB\-\-group\fR> [\fB\-\-source\fR] [\fB\-\-json\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+One group: its rule, key, root and times, and the occurrences in it.
+.PP
+Exit 0; 3 there is no such group.
+.SH OPTIONS
+.TP
+\fB\-\-group\fR \fI<PROBLEM_GROUP>\fR
+The group\*(Aqs id (`aoex prbl list groups`)
+.TP
+\fB\-\-source\fR \fI<PROBLEM_SOURCE>\fR [default: ]
+Only this source\*(Aqs; empty = every source
+.TP
+\fB\-\-json\fR
+JSON instead of lines
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)
+.SH EXTRA
+Examples:
+  aoex prbl show group \-\-group \*(Aqsame\-trigger:disk@20261223T100000Z\*(Aq
+  aoex prbl show group \-\-group \*(Aqsame\-trigger:disk@20261223T100000Z\*(Aq \-\-source moni \-\-json true

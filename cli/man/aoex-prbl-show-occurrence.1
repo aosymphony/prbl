@@ -1,0 +1,34 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-prbl-show-occurrence 1  "aoex-prbl-show-occurrence " 
+.SH NAME
+aoex\-prbl\-show\-occurrence \- One occurrence: its state, severity and times, the earlier ones of the same key and asset, and its ledger entries
+.SH SYNOPSIS
+\fBaoex\-prbl\-show\-occurrence\fR <\fB\-\-source\fR> <\fB\-\-key\fR> [\fB\-\-asset\fR] [\fB\-\-scope\fR] [\fB\-\-json\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+One occurrence: its state, severity and times, the earlier ones of the same key and asset, and its ledger entries.
+.PP
+The occurrence shown is the open one, else the one resolved last. A key that is wrong on several assets needs \-\-asset: none is guessed. Exit 0; 3 there is no such occurrence.
+.SH OPTIONS
+.TP
+\fB\-\-source\fR \fI<PROBLEM_SOURCE>\fR
+The source that raised it (moni, wfen, …)
+.TP
+\fB\-\-key\fR \fI<OCCURRENCE_KEY>\fR
+What is wrong: the trigger, the card, the alert name
+.TP
+\fB\-\-asset\fR \fI<ASSET>\fR [default: ]
+The asset it is wrong on; empty = the key\*(Aqs one asset
+.TP
+\fB\-\-scope\fR \fI<PROBLEM_SCOPE>\fR [default: ]
+Only this scope of the source; empty = every scope
+.TP
+\fB\-\-json\fR
+JSON instead of lines
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)
+.SH EXTRA
+Examples:
+  aoex prbl show occurrence \-\-source moni \-\-key disk\-full \-\-asset db1
+  aoex prbl show occurrence \-\-source wfen \-\-key wfen:nightly\-backup \-\-json true
