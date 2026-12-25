@@ -20,7 +20,9 @@
 #![forbid(unsafe_code)]
 
 pub mod ledger;
+pub mod raise;
 pub use ledger::{replay, Entry, Filter, Kind};
+pub use raise::{alerts_of, raise, Outcome, Raise};
 
 use std::fs::{self, OpenOptions};
 use std::io::Write;
