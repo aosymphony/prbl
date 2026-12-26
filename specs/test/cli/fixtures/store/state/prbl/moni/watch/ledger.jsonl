@@ -1,0 +1,12 @@
+{"at":"2026-12-01T10:00:00Z","kind":"opened","trigger":"disk-full","asset":"db1","by":"moni","severity":"warning"}
+{"at":"2026-12-01T11:00:00Z","kind":"resolved","trigger":"disk-full","asset":"db1","by":"moni","severity":"warning"}
+{"at":"2026-12-10T10:00:00Z","kind":"opened","trigger":"disk-full","asset":"db1","by":"moni","severity":"critical"}
+{"at":"2026-12-10T10:30:00Z","kind":"resolved","trigger":"disk-full","asset":"db1","by":"moni","severity":"critical"}
+{"at":"2026-12-23T10:00:00Z","kind":"opened","trigger":"disk-full","asset":"db1","by":"moni","severity":"critical"}
+{"at":"2026-12-23T10:01:00Z","kind":"opened","trigger":"disk-full","asset":"db2","by":"moni","severity":"critical"}
+{"at":"2026-12-23T10:01:10Z","kind":"suppressed","trigger":"disk-full","asset":"db2","by":"moni","text":"topology:db1"}
+{"at":"2026-12-23T10:01:20Z","kind":"grouped","trigger":"disk-full","asset":"db1","by":"moni","text":"same-trigger:disk-full@20261223T100000Z"}
+{"at":"2026-12-23T10:01:20Z","kind":"grouped","trigger":"disk-full","asset":"db2","by":"moni","text":"same-trigger:disk-full@20261223T100000Z"}
+{"at":"2026-12-23T10:02:00Z","kind":"opened","trigger":"cpu-high","asset":"web1","by":"moni","severity":"warning"}
+{"at":"2026-12-23T10:05:00Z","kind":"acknowledged","trigger":"disk-full","asset":"db1","by":"ada"}
+{"at":"2026-12-23T10:06:00Z","kind":"noted","trigger":"disk-full","asset":"db1","by":"ada","text":"a larger volume is ordered"}

@@ -1,0 +1,11 @@
+{
+  "problems": [
+    {"trigger_id": "disk-full", "asset": "db1", "severity": "critical", "opened_at": "2026-12-23T10:00:00Z", "acknowledged_at": "2026-12-23T10:05:00Z", "group": "same-trigger:disk-full@20261223T100000Z"},
+    {"trigger_id": "disk-full", "asset": "db2", "severity": "critical", "opened_at": "2026-12-23T10:01:00Z", "suppressed": "topology:db1", "group": "same-trigger:disk-full@20261223T100000Z"},
+    {"trigger_id": "cpu-high", "asset": "web1", "severity": "warning", "opened_at": "2026-12-23T10:02:00Z"}
+  ],
+  "groups": [
+    {"id": "same-trigger:disk-full@20261223T100000Z", "rule": "same-trigger", "key": {"trigger": "disk-full"}, "count": 2, "first_seen": "2026-12-23T10:00:00Z", "last_seen": "2026-12-23T10:01:00Z", "members": ["disk-full@db1", "disk-full@db2"], "root": "db1", "symptoms": ["db2"], "state": "open", "window": "10m"}
+  ],
+  "saved_at": "2026-12-23T10:06:00Z"
+}

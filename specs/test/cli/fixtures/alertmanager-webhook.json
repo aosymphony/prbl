@@ -1,0 +1,10 @@
+{
+  "version": "4",
+  "status": "firing",
+  "receiver": "ao",
+  "alerts": [
+    {"status": "firing", "labels": {"alertname": "DiskFull", "instance": "db1:9100", "severity": "critical"}, "startsAt": "2026-12-23T03:00:00Z"},
+    {"status": "firing", "labels": {"alertname": "CpuHigh", "instance": "db1:9100"}, "startsAt": "2026-12-23T03:05:00Z"},
+    {"status": "resolved", "labels": {"alertname": "CpuHigh", "instance": "db1:9100"}, "startsAt": "2026-12-23T03:05:00Z", "endsAt": "2026-12-23T03:30:00Z"}
+  ]
+}

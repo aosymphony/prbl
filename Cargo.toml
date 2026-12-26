@@ -1,11 +1,17 @@
 # Standalone workspace for ao-prbl (the problem substrate).
 # Cross-repo deps resolve via git tags; local co-dev overrides live
 # in the gitignored .cargo/config.toml [patch] blocks.
+#
+# lib/core   (prbl-lib-core)   the vocabulary and the problem's own fold
+# lib/store  (prbl-lib-store)  where problems are kept: the open occurrences,
+#                              the acknowledgements, the ledger, raise, recurrence
+# cli        (aoex-prbl)       `aoex prbl <command> …`, `aoex prbl serve` (REST)
 [workspace]
 resolver = "2"
 members = [
     "lib/core",
     "lib/store",
+    "cli",
 ]
 
 [workspace.package]

@@ -1,0 +1,6 @@
+{
+  "problems": [
+    {"trigger_id": "wfen:nightly-backup", "asset": "ao01", "severity": "critical", "opened_at": "2026-12-23T01:00:00Z"}
+  ],
+  "saved_at": "2026-12-23T01:00:00Z"
+}

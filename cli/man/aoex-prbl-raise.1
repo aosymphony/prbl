@@ -1,0 +1,23 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-prbl-raise 1  "aoex-prbl-raise " 
+.SH NAME
+aoex\-prbl\-raise \- Raise: occurrence — open or resolve one occurrence; occurrences — a file of them (an Alertmanager webhook, or JSONL)
+.SH SYNOPSIS
+\fBaoex\-prbl\-raise\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
+.SH DESCRIPTION
+Raise: occurrence — open or resolve one occurrence; occurrences — a file of them (an Alertmanager webhook, or JSONL)
+.SH OPTIONS
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.SH SUBCOMMANDS
+.TP
+aoex\-prbl\-raise\-occurrence(1)
+Open or resolve one occurrence in the store: `problem` opens it once, `ok` resolves it
+.TP
+aoex\-prbl\-raise\-occurrences(1)
+A file of states into the store: an Alertmanager webhook body, or JSONL — the whole file or nothing of it
+.TP
+aoex\-prbl\-raise\-help(1)
+Print this message or the help of the given subcommand(s)

@@ -1,0 +1,43 @@
+# AO example workflow — the example IS this file.
+# Run it with: scripts/aoex.sh prbl example raise-and-resolve
+#
+# AN OCCURRENCE FROM ITS OPENING TO ITS END: a source says a key is wrong on
+# an asset (problem), the occurrence is listed and shown with its ledger, the
+# source says it is right again (ok), and the ledger keeps both changes.
+
+name: raise-and-resolve
+kind: complex
+group: execute
+card: raise occurrence
+description: |-
+  Raise an occurrence for a source of your own, see it listed and shown, resolve it, and read both changes in the ledger.
+runner: shell
+variables:
+  SOURCE: 'backup'            # --source: who raises it
+  KEY: 'nightly-copy'         # --key: what is wrong
+  ASSET: 'nas1'               # --asset: where
+tasks:
+- name: what-would-change
+  command: >-
+    aoex prbl raise occurrence --source "${SOURCE}" --key "${KEY}" --asset "${ASSET}" --severity critical --state problem --dry-run true
+- name: open-it
+  command: >-
+    aoex prbl raise occurrence --source "${SOURCE}" --key "${KEY}" --asset "${ASSET}" --severity critical --state problem
+- name: see-it
+  command: >-
+    aoex prbl list occurrences --source "${SOURCE}" && aoex prbl show occurrence --source "${SOURCE}" --key "${KEY}" --asset "${ASSET}"
+- name: resolve-it
+  command: >-
+    aoex prbl raise occurrence --source "${SOURCE}" --key "${KEY}" --asset "${ASSET}" --state ok
+- name: the-ledger-keeps-both
+  command: >-
+    aoex prbl show ledger --source "${SOURCE}" --key "${KEY}" && aoex prbl list occurrences --source "${SOURCE}" --state all
+edges:
+- from: what-would-change
+  to: open-it
+- from: open-it
+  to: see-it
+- from: see-it
+  to: resolve-it
+- from: resolve-it
+  to: the-ledger-keeps-both

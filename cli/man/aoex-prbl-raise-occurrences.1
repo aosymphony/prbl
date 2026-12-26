@@ -1,0 +1,44 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-prbl-raise-occurrences 1  "aoex-prbl-raise-occurrences " 
+.SH NAME
+aoex\-prbl\-raise\-occurrences \- A file of states into the store: an Alertmanager webhook body, or JSONL — the whole file or nothing of it
+.SH SYNOPSIS
+\fBaoex\-prbl\-raise\-occurrences\fR <\fB\-\-source\fR> <\fB\-\-file\fR> [\fB\-\-scope\fR] [\fB\-\-dry\-run\fR] [\fB\-\-json\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+A file of states into the store: an Alertmanager webhook body, or JSONL — the whole file or nothing of it.
+.PP
+The webhook: `{"alerts": [...]}`, each with `status` firing or resolved, `labels.alertname` (the key), `labels.instance` or `labels.job` (the asset), `labels.severity`, `startsAt`, `endsAt`. JSONL: one `{"key", "asset", "severity", "state", "at"}` per line, state problem or ok; a line without `at` is now. A file with a fault changes nothing. Exit 0; 3 a fault, named with its line.
+.SH OPTIONS
+.TP
+\fB\-\-source\fR \fI<PROBLEM_SOURCE>\fR
+Who raises them: a family or a foreign source, as a name
+.TP
+\fB\-\-file\fR \fI<FILE>\fR
+The file; \- = the input
+.TP
+\fB\-\-scope\fR \fI<PROBLEM_SCOPE>\fR [default: raised]
+The source\*(Aqs scope the occurrences are kept in
+.TP
+\fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
+true = judge the file, say what would change, write nothing
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
+.TP
+\fB\-\-json\fR
+JSON instead of lines
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)
+.SH EXTRA
+Examples:
+  aoex prbl raise occurrences \-\-source alertmanager \-\-file webhook.json \-\-dry\-run true
+  aoex prbl raise occurrences \-\-source backup \-\-file states.jsonl

@@ -13,15 +13,26 @@
 | `prbl-lib-core` | the vocabulary: `Problem`, `Severity`, `HealthState` and the `Transition` that opens or closes a problem, `AssetRow` (the dependencies topology suppression reads), `MaintenanceWindow`; the problem's own fold — `apply_transition` (open and resolve from a transition), `acknowledge` |
 | `prbl-lib-store` | where problems are kept: a source's open occurrences and groups (`problems.json`), the acknowledgements (`acks.jsonl`) and the ledger of every change (`ledger.jsonl`: opened, resolved, acknowledged, noted, suppressed, grouped, attributed, evidence — who and when, replayable into the occurrences) under `$AO_DATA/state/prbl/<source>/<scope>`; `raise` — how any family or foreign source opens and resolves an occurrence (Alertmanager webhooks and JSONL read); recurrence — openings per fingerprint with reopenings, and per day as the trend; the first use copies the source's old acknowledgements once |
 | `prbl-lib-escalate` | what is done about an open problem (closed, prbl.enterprise): escalation levels by delay, maintenance and topology suppression, grouping through msgh's correlator, the problem as a msgh event; re-exports the core's fold |
+| `aoex-prbl` | the substrate's own commands, `aoex prbl`: `list occurrences`, `show occurrence`, `list groups`, `show group`, `show ledger`, `list recurring` read the one store of every source and change nothing; `raise occurrence` and `raise occurrences` open and resolve an occurrence for a family or a foreign event source, each with a dry run; `--json true` is the form the GUI reads; `aoex prbl serve` answers them over HTTP |
 
-- Both came from moni unchanged, with their tests; moni re-exports them (`moni-lib-core`, `moni-lib-engine-escalate`), so its callers did not change.
+- The core and the store came from moni unchanged, with their tests; moni re-exports them (`moni-lib-core`, `moni-lib-engine-escalate`), so its callers did not change.
 - `cargo test --workspace` runs the tests.
+- The commands: [`docs/md/commands.md`](docs/md/commands.md); their tests: [`docs/md/tests.md`](docs/md/tests.md); the scripts: [`docs/md/scripts.md`](docs/md/scripts.md).
+
+## The commands
+
+```sh
+aoex prbl list occurrences --state all                 # what is wrong, and what was, from every source
+aoex prbl show occurrence --source moni --key disk-full --asset db1
+aoex prbl list recurring --days 90 --min 3             # what went wrong more than once
+aoex prbl raise occurrences --source alertmanager --file webhook.json --dry-run true
+```
 
 ## Not here yet
 
 - The GUI's health and problems windows still read moni's watch state (`$AO_DATA/moni/watch/state.json`), which keeps its own working copy of the open problems.
 - The problem definitions, the known-error database and the ITIL view (icsf's problem practice, on its work-in-progress branch).
-- A command and a GUI window of prbl's own.
+- A GUI window of prbl's own: the occurrences of every source in one window, and in the window of the family that raised them.
 - Raising: moni (every opening and resolution, into the ledger) and wfen (a failed run opens `wfen:<card>`, the next green run resolves it); the other families next.
 
 ## Diagrams

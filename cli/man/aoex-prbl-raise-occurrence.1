@@ -1,0 +1,75 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-prbl-raise-occurrence 1  "aoex-prbl-raise-occurrence " 
+.SH NAME
+aoex\-prbl\-raise\-occurrence \- Open or resolve one occurrence in the store: `problem` opens it once, `ok` resolves it
+.SH SYNOPSIS
+\fBaoex\-prbl\-raise\-occurrence\fR <\fB\-\-source\fR> <\fB\-\-key\fR> <\fB\-\-asset\fR> [\fB\-\-severity\fR] <\fB\-\-state\fR> [\fB\-\-scope\fR] [\fB\-\-dry\-run\fR] [\fB\-\-json\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Open or resolve one occurrence in the store: `problem` opens it once, `ok` resolves it.
+.PP
+An occurrence that is open already stays as it is, and so does an `ok` with nothing open: said, exit 0. Each change is a ledger entry, who = the source. The store is the source\*(Aqs scope ($AO_DATA/state/prbl/<source>/<scope>). Exit 0; 3 refused.
+.SH OPTIONS
+.TP
+\fB\-\-source\fR \fI<PROBLEM_SOURCE>\fR
+Who raises it: a family or a foreign source, as a name (lowercase letters, digits, \-, _ and .)
+.TP
+\fB\-\-key\fR \fI<OCCURRENCE_KEY>\fR
+What is wrong: a trigger, a card, an alert name
+.TP
+\fB\-\-asset\fR \fI<ASSET>\fR
+The asset it is wrong on
+.TP
+\fB\-\-severity\fR \fI<SEVERITY>\fR [default: warning]
+How bad it is
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+info
+.IP \(bu 2
+warning
+.IP \(bu 2
+critical
+.RE
+.TP
+\fB\-\-state\fR \fI<RAISED_STATE>\fR
+The state the source says: problem opens the occurrence, ok resolves it
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+problem
+.IP \(bu 2
+ok
+.RE
+.TP
+\fB\-\-scope\fR \fI<PROBLEM_SCOPE>\fR [default: raised]
+The source\*(Aqs scope the occurrence is kept in
+.TP
+\fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
+true = say what would change, write nothing
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
+.TP
+\fB\-\-json\fR
+JSON instead of lines
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)
+.SH EXTRA
+Examples:
+  aoex prbl raise occurrence \-\-source backup \-\-key nightly\-copy \-\-asset nas1 \-\-severity critical \-\-state problem
+  aoex prbl raise occurrence \-\-source backup \-\-key nightly\-copy \-\-asset nas1 \-\-state ok \-\-dry\-run true

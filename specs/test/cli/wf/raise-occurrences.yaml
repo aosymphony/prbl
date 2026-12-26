@@ -1,0 +1,74 @@
+# AO workflow — scenario: raise-occurrences
+#
+# A FAMILY OR A FOREIGN SOURCE RAISES: one occurrence opened once and
+# resolved, each change in the ledger with the source as who; an Alertmanager
+# webhook and a JSONL file raised as the whole file or nothing of it; every
+# dry run says what would change and writes nothing; a source that is no
+# name never becomes a directory.
+name: raise-occurrences
+description: |-
+  Scenario: prbl raise occurrence + raise occurrences — the dry run writes nothing (PRBL8120I), problem opens once (PRBL1006I, then PRBL1007I), ok resolves, the ledger names the source; an Alertmanager webhook raised (2 opened, 1 resolved) with its own times, a JSONL file raised and raised again unchanged, a file with a fault refused with its state and nothing of it raised (PRBL1008E), a source that is no name refused (PRBL1005E).
+runner: shell
+variables:
+  WORK: ''      # the scratch for the captures. Required.
+  FIXTURES: ''  # the committed fixtures (alertmanager-webhook.json, states.jsonl, states-bad.jsonl). Required.
+sandbox:
+  env:
+    WORK: $CASE_TMP/work
+    AO_HOME: $CASE_TMP/appl
+    AO_DATA: $CASE_TMP/data
+tier: single
+audience: quick
+kinds: [cli, integration]
+tasks:
+- name: raise-one
+  command: >-
+    set -e; mkdir -p "${WORK}";
+    aoex prbl raise occurrence --source backup --key nightly-copy --asset nas1 --severity critical --state problem --dry-run true 2> "${WORK}/dry.err";
+    grep -q '^PRBL8120I .*backup/nightly-copy on nas1 would be opened' "${WORK}/dry.err"; test ! -e "$AO_DATA/state/prbl";
+    aoex prbl raise occurrence --source backup --key nightly-copy --asset nas1 --severity critical --state problem 2> "${WORK}/o.err"; grep -q '^PRBL1006I opened backup/nightly-copy on nas1$' "${WORK}/o.err";
+    aoex prbl raise occurrence --source backup --key nightly-copy --asset nas1 --severity critical --state problem 2> "${WORK}/o2.err"; grep -q '^PRBL1007I .*it is open already' "${WORK}/o2.err";
+    aoex prbl list occurrences --source backup > "${WORK}/l.txt"; grep -q '^1 occurrence(s)$' "${WORK}/l.txt"; grep -Eq '^backup +raised +nightly-copy +nas1 +critical +open ' "${WORK}/l.txt";
+    aoex prbl raise occurrence --source backup --key nightly-copy --asset nas1 --state ok --dry-run true 2> "${WORK}/dry2.err"; grep -q 'would be resolved' "${WORK}/dry2.err";
+    aoex prbl list occurrences --source backup > "${WORK}/l2.txt"; grep -q '^1 occurrence(s)$' "${WORK}/l2.txt";
+    aoex prbl raise occurrence --source backup --key nightly-copy --asset nas1 --state ok --json true > "${WORK}/r.json" 2> "${WORK}/r.err"; grep -q '^PRBL1006I resolved ' "${WORK}/r.err";
+    python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); assert (v["outcome"], v["source"], v["scope"], v["dry_run"]) == ("resolved", "backup", "raised", False), v' "${WORK}/r.json";
+    aoex prbl list occurrences --source backup > "${WORK}/l3.txt"; grep -q '^0 occurrence(s)$' "${WORK}/l3.txt";
+    aoex prbl show ledger --source backup --json true > "${WORK}/ledger.json";
+    python3 -c 'import json,sys; e=json.load(open(sys.argv[1]))["entries"]; assert [(x["kind"], x["by"], x["key"], x["asset"]) for x in e] == [("opened", "backup", "nightly-copy", "nas1"), ("resolved", "backup", "nightly-copy", "nas1")], e' "${WORK}/ledger.json"
+- name: raise-a-webhook
+  depends_on: [raise-one]
+  command: >-
+    set -e;
+    aoex prbl raise occurrences --source alertmanager --scope prod --file "${FIXTURES}/alertmanager-webhook.json" --dry-run true 2> "${WORK}/wd.err";
+    grep -q '^PRBL8120I .*2 would be opened, 1 resolved, 0 would stay' "${WORK}/wd.err"; test ! -e "$AO_DATA/state/prbl/alertmanager";
+    aoex prbl raise occurrences --source alertmanager --scope prod --file "${FIXTURES}/alertmanager-webhook.json" 2> "${WORK}/w.err"; grep -q '^PRBL1009I .*into alertmanager/prod: 2 opened, 1 resolved, 0 unchanged$' "${WORK}/w.err";
+    aoex prbl list occurrences --source alertmanager --state all --json true > "${WORK}/w.json";
+    python3 -c 'import json,sys; o=json.load(open(sys.argv[1]))["occurrences"];
+    assert [(x["key"], x["asset"], x["severity"], x["state"], x["opened_at"], x["resolved_at"]) for x in o] == [("DiskFull", "db1:9100", "critical", "open", "2026-12-23T03:00:00Z", None), ("CpuHigh", "db1:9100", "warning", "resolved", "2026-12-23T03:05:00Z", "2026-12-23T03:30:00Z")], o' "${WORK}/w.json"
+- name: raise-a-file
+  depends_on: [raise-a-webhook]
+  command: >-
+    set -e;
+    aoex prbl raise occurrences --source backup --file "${FIXTURES}/states.jsonl" --json true > "${WORK}/f.json" 2> "${WORK}/f.err"; grep -q '2 opened, 1 resolved, 0 unchanged' "${WORK}/f.err";
+    python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); assert (v["count"], [x["outcome"] for x in v["raised"]]) == (3, ["opened", "opened", "resolved"]), v' "${WORK}/f.json";
+    aoex prbl raise occurrences --source backup --file "${FIXTURES}/states.jsonl" 2> "${WORK}/f2.err"; grep -q '1 opened, 1 resolved, 1 unchanged' "${WORK}/f2.err";
+    aoex prbl list occurrences --source backup --severity info > "${WORK}/fi.txt"; grep -q '^1 occurrence(s)$' "${WORK}/fi.txt"; grep -Eq '^backup +raised +nightly-copy +nas2 +info +open ' "${WORK}/fi.txt";
+    rc=0; aoex prbl raise occurrences --source backup --file "${FIXTURES}/states-bad.jsonl" 2> "${WORK}/b.err" || rc=$?; test "$rc" -eq 3;
+    grep -q '^PRBL1008E .*state 2: no asset .* nothing was raised$' "${WORK}/b.err";
+    aoex prbl list occurrences --source backup --state all > "${WORK}/fa.txt"; ! grep -q weekly-copy "${WORK}/fa.txt" || exit 1;
+    rc=0; aoex prbl raise occurrences --source backup --file "${WORK}/no-such-file" 2> "${WORK}/n.err" || rc=$?; test "$rc" -eq 3; grep -q '^PRBL1008E ' "${WORK}/n.err"
+- name: a-source-is-a-name
+  depends_on: [raise-a-file]
+  command: >-
+    set -e;
+    for s in ../escape Backup a/b; do rc=0; aoex prbl raise occurrence --source "$s" --key k --asset a --state problem 2> "${WORK}/s.err" || rc=$?; test "$rc" -eq 3; grep -q '^PRBL1005E .*--source' "${WORK}/s.err"; done;
+    rc=0; aoex prbl raise occurrence --source backup --scope .. --key k --asset a --state problem 2> "${WORK}/s2.err" || rc=$?; test "$rc" -eq 3; grep -q '^PRBL1005E .*--scope' "${WORK}/s2.err";
+    test ! -e "$AO_DATA/state/escape"; test "$(ls "$AO_DATA/state/prbl" | sort | tr '\n' ' ')" = 'alertmanager backup '
+edges:
+- from: raise-one
+  to: raise-a-webhook
+- from: raise-a-webhook
+  to: raise-a-file
+- from: raise-a-file
+  to: a-source-is-a-name

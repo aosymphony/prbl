@@ -1,0 +1,28 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-prbl-list-groups 1  "aoex-prbl-list-groups " 
+.SH NAME
+aoex\-prbl\-list\-groups \- The groups each source keeps: the occurrences that belong together, with their rule and root
+.SH SYNOPSIS
+\fBaoex\-prbl\-list\-groups\fR [\fB\-\-source\fR] [\fB\-\-scope\fR] [\fB\-\-json\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+The groups each source keeps: the occurrences that belong together, with their rule and root.
+.PP
+A group is a correlated event of the source (the same key in a sliding window, or the assets depending on a failed one). Exit 0; 3 the store does not hold.
+.SH OPTIONS
+.TP
+\fB\-\-source\fR \fI<PROBLEM_SOURCE>\fR [default: ]
+Only this source\*(Aqs; empty = every source
+.TP
+\fB\-\-scope\fR \fI<PROBLEM_SCOPE>\fR [default: ]
+Only this scope of a source; empty = every scope
+.TP
+\fB\-\-json\fR
+JSON instead of the table
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)
+.SH EXTRA
+Examples:
+  aoex prbl list groups
+  aoex prbl list groups \-\-source moni \-\-json true

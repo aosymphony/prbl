@@ -1,0 +1,94 @@
+# AO workflow — scenario: prbl-read
+#
+# THE ONE STORE READ FOR EVERY SOURCE: over a recorded store of two sources
+# (moni's watch: three open occurrences, one group, two earlier disk-full
+# occurrences in the ledger; wfen's runs: a card failing again) the
+# occurrences are listed by state, severity, source and group, one is shown
+# with its earlier ones and its ledger, the groups, the ledger and what
+# recurs are read — and nothing in the store changes.
+name: prbl-read
+description: |-
+  Scenario: prbl list occurrences + show occurrence + list groups + show group + show ledger + list recurring — over a recorded store of moni and wfen: 4 open and 3 resolved occurrences, the filters by source, severity and group, an occurrence with its 2 earlier ones and its 8 ledger entries, a key on two assets refused without --asset (PRBL1003E), an unknown occurrence and group refused (PRBL1002E, PRBL1004E), a --since that is no moment refused (PRBL1011E), disk-full counted as recurring with its reopenings; the store is byte for byte what it was.
+runner: shell
+variables:
+  WORK: ''      # the scratch for the captures. Required.
+  FIXTURES: ''  # the committed fixtures (store/: the recorded store). Required.
+sandbox:
+  env:
+    WORK: $CASE_TMP/work
+    AO_HOME: $CASE_TMP/appl
+    AO_DATA: $CASE_TMP/data
+tier: single
+audience: quick
+kinds: [cli, integration]
+tasks:
+- name: list-occurrences
+  command: >-
+    set -e; mkdir -p "${WORK}" "$AO_DATA"; cp -r "${FIXTURES}/store/state" "$AO_DATA/state";
+    (cd "$AO_DATA/state" && find . -type f -exec sha256sum {} + | sort -k2) > "${WORK}/before.sum";
+    aoex prbl list occurrences --json true > "${WORK}/open.json";
+    python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); o=v["occurrences"];
+    assert (v["count"], v["sources"], v["unread"]) == (4, ["moni", "wfen"], []), v;
+    assert [(x["source"], x["key"], x["asset"]) for x in o] == [("moni", "cpu-high", "web1"), ("moni", "disk-full", "db2"), ("moni", "disk-full", "db1"), ("wfen", "wfen:nightly-backup", "ao01")], o;
+    assert all(x["state"] == "open" for x in o), o; assert (o[1]["suppressed"], o[2]["acknowledged_at"]) == ("topology:db1", "2026-12-23T10:05:00Z"), o' "${WORK}/open.json";
+    aoex prbl list occurrences --state all --json true > "${WORK}/all.json";
+    python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); o=v["occurrences"];
+    assert v["count"] == 7, v; r=[x for x in o if x["state"] == "resolved"];
+    assert [(x["key"], x["opened_at"], x["resolved_at"]) for x in r] == [("wfen:nightly-backup", "2026-12-22T01:00:00Z", "2026-12-22T02:00:00Z"), ("disk-full", "2026-12-10T10:00:00Z", "2026-12-10T10:30:00Z"), ("disk-full", "2026-12-01T10:00:00Z", "2026-12-01T11:00:00Z")], r' "${WORK}/all.json";
+    aoex prbl list occurrences --source moni --severity critical > "${WORK}/crit.txt"; grep -q '^2 occurrence(s)$' "${WORK}/crit.txt"; grep -Eq '^moni +watch +disk-full +db1 +critical +open ' "${WORK}/crit.txt";
+    aoex prbl list occurrences --state resolved --source wfen > "${WORK}/res.txt"; grep -q '^1 occurrence(s)$' "${WORK}/res.txt";
+    aoex prbl list occurrences --group 'same-trigger:disk-full@20261223T100000Z' > "${WORK}/grp.txt"; grep -q '^2 occurrence(s)$' "${WORK}/grp.txt";
+    aoex prbl list occurrences --source none > "${WORK}/none.txt"; grep -q '^0 occurrence(s)$' "${WORK}/none.txt"
+- name: show-occurrence
+  depends_on: [list-occurrences]
+  command: >-
+    set -e;
+    aoex prbl show occurrence --source moni --key disk-full --asset db1 --json true > "${WORK}/occ.json";
+    python3 -c 'import json,sys; v=json.load(open(sys.argv[1]));
+    assert (v["state"], v["severity"], v["group"], v["openings"], len(v["earlier"]), len(v["ledger"])) == ("open", "critical", "same-trigger:disk-full@20261223T100000Z", 3, 2, 8), v;
+    assert [e["kind"] for e in v["ledger"]] == ["opened", "resolved", "opened", "resolved", "opened", "grouped", "acknowledged", "noted"], v["ledger"];
+    assert (v["ledger"][-1]["by"], v["ledger"][-1]["text"]) == ("ada", "a larger volume is ordered"), v["ledger"]' "${WORK}/occ.json";
+    aoex prbl show occurrence --source wfen --key wfen:nightly-backup > "${WORK}/occ.txt";
+    grep -q '^wfen/wfen:nightly-backup on ao01 — open (critical)$' "${WORK}/occ.txt"; grep -q '^  openings      2$' "${WORK}/occ.txt"; grep -q '^  3 ledger entries$' "${WORK}/occ.txt";
+    rc=0; aoex prbl show occurrence --source moni --key disk-full 2> "${WORK}/e1" || rc=$?; test "$rc" -eq 3; grep -q '^PRBL1003E .*2 assets (db1, db2)' "${WORK}/e1";
+    rc=0; aoex prbl show occurrence --source moni --key no-such-trigger 2> "${WORK}/e2" || rc=$?; test "$rc" -eq 3; grep -q '^PRBL1002E ' "${WORK}/e2"
+- name: groups
+  depends_on: [show-occurrence]
+  command: >-
+    set -e;
+    aoex prbl list groups > "${WORK}/groups.txt"; grep -q '^1 group(s)$' "${WORK}/groups.txt"; grep -Eq '^moni +watch +same-trigger:disk-full@20261223T100000Z +same-trigger +open +2 +2 +db1 ' "${WORK}/groups.txt";
+    aoex prbl show group --group 'same-trigger:disk-full@20261223T100000Z' --json true > "${WORK}/group.json";
+    python3 -c 'import json,sys; v=json.load(open(sys.argv[1]));
+    assert (v["source"], v["scope"], v["rule"], v["root"], v["symptoms"], v["window"]) == ("moni", "watch", "same-trigger", "db1", ["db2"], "10m"), v;
+    assert sorted(x["asset"] for x in v["occurrences"]) == ["db1", "db2"], v' "${WORK}/group.json";
+    rc=0; aoex prbl show group --group no-such-group 2> "${WORK}/e3" || rc=$?; test "$rc" -eq 3; grep -q '^PRBL1004E ' "${WORK}/e3"
+- name: ledger-and-recurring
+  depends_on: [groups]
+  command: >-
+    set -e;
+    aoex prbl show ledger --json true > "${WORK}/ledger.json";
+    python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); e=v["entries"];
+    assert v["count"] == 15, v["count"]; assert [x["at"] for x in e] == sorted(x["at"] for x in e), e; assert (e[0]["source"], e[0]["key"], e[0]["kind"]) == ("moni", "disk-full", "opened"), e[0]' "${WORK}/ledger.json";
+    aoex prbl show ledger --source moni --key disk-full --asset db2 > "${WORK}/l2.txt"; grep -q '^3 entries$' "${WORK}/l2.txt"; grep -q 'suppressed .*topology:db1' "${WORK}/l2.txt";
+    aoex prbl show ledger --since 2026-12-23 --source wfen > "${WORK}/l3.txt"; grep -q '^1 entry$' "${WORK}/l3.txt";
+    rc=0; aoex prbl show ledger --since last-week 2> "${WORK}/e4" || rc=$?; test "$rc" -eq 3; grep -q '^PRBL1011E ' "${WORK}/e4";
+    aoex prbl list recurring --days 36500 --json true > "${WORK}/rec.json";
+    python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); r=v["recurring"];
+    assert [(x["source"], x["key"], x["openings"], x["reopenings"], x["assets"]) for x in r] == [("moni", "disk-full", 4, 2, ["db1", "db2"]), ("wfen", "wfen:nightly-backup", 2, 1, ["ao01"])], r;
+    assert v["trend"]["moni/disk-full"] == {"2026-12-01": 1, "2026-12-10": 1, "2026-12-23": 2}, v["trend"]' "${WORK}/rec.json";
+    aoex prbl list recurring --days 36500 --min 3 > "${WORK}/rec.txt"; grep -q '^1 recurring ' "${WORK}/rec.txt"; grep -Eq '^moni +disk-full +4 +2 +db1,db2 ' "${WORK}/rec.txt"
+- name: nothing-changed
+  depends_on: [ledger-and-recurring]
+  command: >-
+    set -e;
+    (cd "$AO_DATA/state" && find . -type f -exec sha256sum {} + | sort -k2) > "${WORK}/after.sum";
+    cmp "${WORK}/before.sum" "${WORK}/after.sum"; test "$(wc -l < "${WORK}/after.sum")" -eq 5
+edges:
+- from: list-occurrences
+  to: show-occurrence
+- from: show-occurrence
+  to: groups
+- from: groups
+  to: ledger-and-recurring
+- from: ledger-and-recurring
+  to: nothing-changed
