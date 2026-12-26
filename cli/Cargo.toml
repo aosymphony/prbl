@@ -19,7 +19,7 @@ prbl-lib-store = { path = "../lib/store" }
 # the message catalogue's one parse and render (msgh_lib::Catalog)
 msgh-lib.workspace = true
 # THE FLEET POLICY, the generator of the CLI surface spec and the man pages, and REST, as every family
-command-spec = { git = "https://github.com/aosymphony/clap.git", tag = "v1.1.72", features = ["clap-bridge", "generate", "rest"] }
+command-spec = { git = "https://github.com/aosymphony/clap.git", tag = "v1.1.77", features = ["clap-bridge", "generate", "rest"] }
 clap = { version = "4", features = ["derive", "env", "string"] }
 chrono.workspace = true
 serde_json.workspace = true
@@ -29,4 +29,4 @@ tempfile = "3"
 
 [build-dependencies]
 # build.rs: the release it was built from (command_spec::release::stamp)
-command-spec = { git = "https://github.com/aosymphony/clap.git", tag = "v1.1.72" }
+command-spec = { git = "https://github.com/aosymphony/clap.git", tag = "v1.1.77" }
