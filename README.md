@@ -1,9 +1,9 @@
 # prbl — the problem substrate
 
-**Every problem in one place: what makes a condition a problem, the occurrences it opens, the problems behind them, the known errors, and the ledger of every change.**
+**Every problem in one place: the occurrences every source opens and resolves, their groups, what recurs, and the ledger of every change.**
 
 - Built from the observability side; the ITIL practice is one of its users.
-- Raised by moni and by every family's own failures; explained by obsv; worked by the ITIL practice (icsf, icsm).
+- Raised today by moni, by wfen's failed runs and by foreign event sources (`aoex prbl raise`); explaining them (obsv) and working them in the ITIL practice (icsf, icsm) are designed, not built.
 - The design: [ao docs/md/problem-substrate.md](../ao/docs/md/problem-substrate.md).
 
 ## What is here
@@ -13,9 +13,9 @@
 | `prbl-lib-core` | the vocabulary: `Problem`, `Severity`, `HealthState` and the `Transition` that opens or closes a problem, `AssetRow` (the dependencies topology suppression reads), `MaintenanceWindow`; the problem's own fold — `apply_transition` (open and resolve from a transition), `acknowledge` |
 | `prbl-lib-store` | where problems are kept: a source's open occurrences and groups (`problems.json`), the acknowledgements (`acks.jsonl`) and the ledger of every change (`ledger.jsonl`: opened, resolved, acknowledged, noted, suppressed, grouped, attributed, evidence — who and when, replayable into the occurrences) under `$AO_DATA/state/prbl/<source>/<scope>`; `raise` — how any family or foreign source opens and resolves an occurrence (Alertmanager webhooks and JSONL read); recurrence — openings per fingerprint with reopenings, and per day as the trend; the first use copies the source's old acknowledgements once |
 | `prbl-lib-escalate` | what is done about an open problem (closed, prbl.enterprise): escalation levels by delay, maintenance and topology suppression, grouping through msgh's correlator, the problem as a msgh event; re-exports the core's fold |
-| `aoex-prbl` | the substrate's own commands, `aoex prbl`: `list occurrences`, `show occurrence`, `list groups`, `show group`, `show ledger`, `list recurring` read the one store of every source and change nothing; `raise occurrence` and `raise occurrences` open and resolve an occurrence for a family or a foreign event source, each with a dry run; `--json true` is the form the GUI reads; `aoex prbl serve` answers them over HTTP |
+| `aoex-prbl` | the substrate's own commands, `aoex prbl`: `list occurrences`, `show occurrence`, `list groups`, `show group`, `show ledger`, `list recurring` read the one store of every source and change nothing; `raise occurrence` and `raise occurrences` open and resolve an occurrence for a family or a foreign event source, each with a dry run; `get`, `set` and `delete policy` keep the stored parameter policies; `--json true` is the form a program reads; `aoex prbl serve` answers them over HTTP |
 
-- The core and the store came from moni unchanged, with their tests; moni re-exports them (`moni-lib-core`, `moni-lib-engine-escalate`), so its callers did not change.
+- moni re-exports the core and the escalation (`moni-lib-core`, `moni-lib-engine-escalate`) for its own callers.
 - `cargo test --workspace` runs the tests.
 - The commands: [`docs/md/commands.md`](docs/md/commands.md); their tests: [`docs/md/tests.md`](docs/md/tests.md); the scripts: [`docs/md/scripts.md`](docs/md/scripts.md).
 
@@ -30,8 +30,8 @@ aoex prbl raise occurrences --source alertmanager --file webhook.json --dry-run 
 
 ## Not here yet
 
-- The GUI's health and problems windows still read moni's watch state (`$AO_DATA/moni/watch/state.json`), which keeps its own working copy of the open problems.
-- The problem definitions, the known-error database and the ITIL view (icsf's problem practice, on its work-in-progress branch).
+- The GUI reads moni's open problems and acknowledgements from this store; the health, the availability and the watch's own ledger it shows come from moni's watch state (`$AO_DATA/moni/watch/state.json`).
+- The problem definitions, the problems behind the occurrences and the known errors; icsf's problem practice keeps its own records and known-error database, not linked to the occurrences.
 - A GUI window of prbl's own: the occurrences of every source in one window, and in the window of the family that raised them.
 - Raising: moni (every opening and resolution, into the ledger) and wfen (a failed run opens `wfen:<card>`, the next green run resolves it); the other families next.
 
