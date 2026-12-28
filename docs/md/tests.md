@@ -15,7 +15,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 |---|---|---|
 | CLI scenarios | `specs/test/cli/scenarios.tab` | 2 cases in 2 scenario files |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 2 |
-| unit tests | `#[test]` in the crates' `src/` | 35 |
+| unit tests | `#[test]` in the crates' `src/` | 37 |
 | integration tests | `#[test]` in the crates' `tests/` | 6 |
 
 ### Rust tests per crate
@@ -25,7 +25,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | `aoex-prbl` | 12 | 6 | 0 |
 | `prbl-lib-core` | 6 | 0 | 0 |
 | `prbl-lib-escalate` | 8 | 0 | 0 |
-| `prbl-lib-store` | 9 | 0 | 0 |
+| `prbl-lib-store` | 11 | 0 | 0 |
 
 ## 2. The commands and their tests
 
@@ -46,6 +46,8 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list groups` | integration | `aoex-prbl` `the_groups_of_a_source_are_listed_and_shown_with_their_occurrences` | test | the groups of a source are listed and shown with their occurrences |
 | `list occurrences` | cli | `prbl-read` | asserted | prbl list occurrences + show occurrence + list groups + show group + show ledger + list recurring — over a recorded store of moni and wfen: 4 open and 3 resolved occurrences, the filters by source, severity and group, a… |
 | `list occurrences` | cli | `raise-occurrences` | asserted | prbl raise occurrence + raise occurrences — the dry run writes nothing (PRBL8120I), problem opens once (PRBL1006I, then PRBL1007I), ok resolves, the ledger names the source |
+| `list occurrences` | cli | `migr:migr-events` (migr-events) | asserted | migr's events through ntfr's shipped route to a stand-in Prometheus Alertmanager — a failed job fires with its labels, its success resolves it, the same failure is an open occurrence of prbl until then, a refused cutove… |
+| `list occurrences` | cli | `pkgm:notifications` (notifications) | asserted | pkgm's own notices — a differing restore, a refused expiry, expired packages and a pack refused by the encryption rule each reach the notifier's route |
 | `list occurrences` | unit | `aoex-prbl` `the_stores_are_found_by_source_and_scope_and_a_missing_tree_has_none` | test | the stores are found by source and scope and a missing tree has none |
 | `list occurrences` | unit | `aoex-prbl` `the_open_ones_come_from_the_save_and_the_resolved_ones_from_the_ledger` | test | the open ones come from the save and the resolved ones from the ledger |
 | `list occurrences` | unit | `aoex-prbl` `a_saved_store_wins_over_its_ledger_for_what_is_open_and_keeps_group_and_suppression` | test | a saved store wins over its ledger for what is open and keeps group and suppression |
@@ -53,6 +55,8 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list occurrences` | unit | `aoex-prbl` `the_catalog_has_every_message_the_command_emits` | test | the catalog has every message the command emits |
 | `list occurrences` | integration | `prbl-read` | asserted | prbl list occurrences + show occurrence + list groups + show group + show ledger + list recurring — over a recorded store of moni and wfen: 4 open and 3 resolved occurrences, the filters by source, severity and group, a… |
 | `list occurrences` | integration | `raise-occurrences` | asserted | prbl raise occurrence + raise occurrences — the dry run writes nothing (PRBL8120I), problem opens once (PRBL1006I, then PRBL1007I), ok resolves, the ledger names the source |
+| `list occurrences` | integration | `migr:migr-events` (migr-events) | asserted | migr's events through ntfr's shipped route to a stand-in Prometheus Alertmanager — a failed job fires with its labels, its success resolves it, the same failure is an open occurrence of prbl until then, a refused cutove… |
+| `list occurrences` | integration | `pkgm:notifications` (notifications) | asserted | pkgm's own notices — a differing restore, a refused expiry, expired packages and a pack refused by the encryption rule each reach the notifier's route |
 | `list occurrences` | integration | `aoex-prbl` `a_raise_opens_once_resolves_and_is_listed` | test | a raise opens once resolves and is listed |
 | `list occurrences` | integration | `aoex-prbl` `a_source_or_scope_that_is_no_name_is_refused_and_a_broken_store_is_left_out` | test | a source or scope that is no name is refused and a broken store is left out |
 | `list recurring` | cli | `prbl-read` | asserted | prbl list occurrences + show occurrence + list groups + show group + show ledger + list recurring — over a recorded store of moni and wfen: 4 open and 3 resolved occurrences, the filters by source, severity and group, a… |
@@ -61,12 +65,14 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list recurring` | integration | `aoex-prbl` `an_occurrence_is_shown_with_its_ledger_and_counted_as_recurring` | test | an occurrence is shown with its ledger and counted as recurring |
 | `raise occurrence` | cli | `raise-occurrences` | asserted | prbl raise occurrence + raise occurrences — the dry run writes nothing (PRBL8120I), problem opens once (PRBL1006I, then PRBL1007I), ok resolves, the ledger names the source |
 | `raise occurrence` | unit | `aoex-prbl` `a_name_is_what_may_be_a_directory` | test | a name is what may be a directory |
+| `raise occurrence` | unit | `prbl-lib-store` `occurrences_on_an_asset_and_on_what_depends_on_it_are_one_group` | test | occurrences on an asset and on what depends on it are one group |
 | `raise occurrence` | integration | `raise-occurrences` | asserted | prbl raise occurrence + raise occurrences — the dry run writes nothing (PRBL8120I), problem opens once (PRBL1006I, then PRBL1007I), ok resolves, the ledger names the source |
 | `raise occurrence` | integration | `aoex-prbl` `a_raise_opens_once_resolves_and_is_listed` | test | a raise opens once resolves and is listed |
 | `raise occurrence` | integration | `aoex-prbl` `a_source_or_scope_that_is_no_name_is_refused_and_a_broken_store_is_left_out` | test | a source or scope that is no name is refused and a broken store is left out |
 | `raise occurrences` | cli | `raise-occurrences` | asserted | prbl raise occurrence + raise occurrences — the dry run writes nothing (PRBL8120I), problem opens once (PRBL1006I, then PRBL1007I), ok resolves, the ledger names the source |
 | `raise occurrences` | unit | `aoex-prbl` `the_plan_of_a_list_of_raises_is_what_the_store_then_does` | test | the plan of a list of raises is what the store then does |
 | `raise occurrences` | unit | `aoex-prbl` `a_state_without_a_key_or_with_a_control_character_is_refused` | test | a state without a key or with a control character is refused |
+| `raise occurrences` | unit | `prbl-lib-store` `occurrences_on_an_asset_and_on_what_depends_on_it_are_one_group` | test | occurrences on an asset and on what depends on it are one group |
 | `raise occurrences` | integration | `raise-occurrences` | asserted | prbl raise occurrence + raise occurrences — the dry run writes nothing (PRBL8120I), problem opens once (PRBL1006I, then PRBL1007I), ok resolves, the ledger names the source |
 | `raise occurrences` | integration | `aoex-prbl` `a_file_is_raised_whole_or_not_at_all` | test | a file is raised whole or not at all |
 | `set policy` | — | — | — | excluded by the test plan |
