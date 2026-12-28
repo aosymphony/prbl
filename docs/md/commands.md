@@ -103,6 +103,7 @@ aoex prbl list groups [--source S] [--scope C] [--json true]
 
 - Lists the groups each source keeps: the occurrences that belong together.
 - A group is the source's correlated event: its rule, its key, the root asset and the assets folded under it, first and last seen.
+- A source that raises one problem at a time groups by the asset and by what the asset depends on (migr: a migration's target depends on its source), within a day.
 - `--json`: `{unread, count, groups: [{id, rule, key, count, first_seen, last_seen, members, root, symptoms, state, window, source, scope, occurrences}]}`.
 
 ## show group

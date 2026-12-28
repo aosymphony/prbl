@@ -23,7 +23,7 @@ pub mod ledger;
 pub mod raise;
 pub mod recur;
 pub use ledger::{replay, Entry, Filter, Kind};
-pub use raise::{alerts_of, raise, Outcome, Raise};
+pub use raise::{alerts_of, raise, raise_linked, Outcome, Raise};
 pub use recur::{recurring, trend, Recurring};
 
 use std::fs::{self, OpenOptions};

@@ -11,10 +11,10 @@
 //!   JSONL (`{"key", "asset", "severity", "state", "at"}`).
 
 use chrono::{DateTime, Utc};
-use prbl_lib_core::{apply_transition, HealthState, Severity, Transition};
+use prbl_lib_core::{apply_transition, HealthState, Problem, Severity, Transition};
 use serde::{Deserialize, Serialize};
 
-use crate::{Entry, OpenProblems, ProblemStore};
+use crate::{Entry, Kind, OpenProblems, ProblemStore};
 
 /// One state of one key on one asset, as a source says it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -44,6 +44,18 @@ pub enum Outcome {
 /// Raises of several processes take turns (the store's lock file): two runs
 /// that fail in the same moment both stay open.
 pub fn raise(store: &ProblemStore, source: &str, r: &Raise) -> Result<Outcome, String> {
+    raise_with(store, source, r, |_| Vec::new())
+}
+
+/// [`raise`], and the open occurrences of the store grouped: those on one
+/// asset, and those on assets that depend on it, opened within a day of each
+/// other, are one group whose root is the asset the others depend on.
+/// `upstream` says what an occurrence's asset depends on.
+pub fn raise_linked(store: &ProblemStore, source: &str, r: &Raise, upstream: impl Fn(&Problem) -> Vec<String>) -> Result<Outcome, String> {
+    raise_with(store, source, r, |open| regroup(open, source, r.at, &upstream))
+}
+
+fn raise_with(store: &ProblemStore, source: &str, r: &Raise, group: impl FnOnce(&mut OpenProblems) -> Vec<Entry>) -> Result<Outcome, String> {
     if r.key.trim().is_empty() || r.asset.trim().is_empty() {
         return Err("an occurrence needs a key and an asset".into());
     }
@@ -61,9 +73,37 @@ pub fn raise(store: &ProblemStore, source: &str, r: &Raise) -> Result<Outcome, S
     apply_transition(&mut open.problems, &tr);
     // a resolved occurrence leaves the open set; the ledger keeps it
     open.problems.retain(|p| p.resolved_at.is_none());
+    let grouped = group(&mut open);
     store.save_open(&OpenProblems { saved_at: Some(r.at), ..open })?;
     store.record(&Entry::of(&tr, source))?;
+    for e in &grouped {
+        store.record(e)?;
+    }
     Ok(outcome)
+}
+
+/// How far apart two occurrences of one group open.
+const GROUP_RULES: &str = "rules:\n  - name: asset\n    key: [asset]\n    asset: asset\n    window: 1d\n";
+
+/// Group the open occurrences by asset and dependency; a ledger entry for
+/// each that came into a group.
+fn regroup(open: &mut OpenProblems, source: &str, at: DateTime<Utc>, upstream: impl Fn(&Problem) -> Vec<String>) -> Vec<Entry> {
+    let rules = msgh_lib::RuleSet::from_yaml(GROUP_RULES).expect("the group rules parse");
+    let topology = msgh_lib::Topology::new(open.problems.iter().map(|p| (p.asset.clone(), upstream(p))));
+    let id = |p: &Problem| format!("{}@{}", p.trigger_id, p.asset);
+    let mut events: Vec<msgh_lib::Event> = open.problems.iter().map(|p| msgh_lib::Event::new(id(p), p.opened_at).attr("asset", p.asset.clone())).collect();
+    events.sort_by_key(|e| e.at);
+    // one occurrence alone is no group; a parent takes the ones merged into it
+    open.groups = msgh_lib::correlate_with(&events, &rules, &topology, None).into_iter().filter(|g| g.merged_into.is_none() && g.members.len() > 1).collect();
+    let mut entries = Vec::new();
+    for p in &mut open.problems {
+        let of = open.groups.iter().find(|g| g.members.contains(&id(p))).map(|g| g.id.clone());
+        if let Some(g) = of.as_ref().filter(|g| p.group.as_ref() != Some(*g)) {
+            entries.push(Entry { at, kind: Kind::Grouped, trigger: p.trigger_id.clone(), asset: p.asset.clone(), by: source.into(), severity: None, text: g.clone() });
+        }
+        p.group = of;
+    }
+    entries
 }
 
 /// The store's lock, held until the file is dropped.
@@ -143,7 +183,6 @@ pub fn alerts_of(text: &str, now: DateTime<Utc>) -> Result<Vec<Raise>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::Kind;
 
     fn at(s: &str) -> DateTime<Utc> {
         format!("2026-12-23T{s}:00Z").parse().unwrap()
@@ -166,6 +205,29 @@ mod tests {
         let kinds: Vec<Kind> = s.ledger().iter().map(|e| e.kind).collect();
         assert_eq!(kinds, [Kind::Opened, Kind::Resolved]);
         assert_eq!(s.ledger()[0].by, "wfen");
+    }
+
+    #[test]
+    fn occurrences_on_an_asset_and_on_what_depends_on_it_are_one_group() {
+        let d = tempfile::tempdir().unwrap();
+        let s = ProblemStore::under(d.path(), "migr", "migrations");
+        let one = |key: &str, asset: &str, state, when| Raise { key: key.into(), asset: asset.into(), severity: Severity::Critical, state, at: at(when) };
+        // c depends on b: what is wrong on b is the root
+        let up = |p: &Problem| if p.asset == "c" { vec!["b".to_string()] } else { vec![] };
+        raise_linked(&s, "migr", &one("validate", "c", HealthState::Problem, "01:00"), up).unwrap();
+        assert!(s.open().unwrap().unwrap().groups.is_empty(), "one alone is no group");
+        raise_linked(&s, "migr", &one("job", "b", HealthState::Problem, "01:05"), up).unwrap();
+        raise_linked(&s, "migr", &one("job", "z", HealthState::Problem, "01:06"), up).unwrap();
+        let o = s.open().unwrap().unwrap();
+        assert_eq!(o.groups.len(), 1, "{:?}", o.groups);
+        assert_eq!((o.groups[0].root.as_deref(), o.groups[0].members.len()), (Some("b"), 2));
+        let of = |a: &str| o.problems.iter().find(|p| p.asset == a).unwrap().group.clone();
+        assert!(of("b").is_some() && of("b") == of("c") && of("z").is_none());
+        assert_eq!(s.ledger().iter().filter(|e| e.kind == Kind::Grouped).count(), 2);
+        // the root resolved: the other is alone again
+        raise_linked(&s, "migr", &one("job", "b", HealthState::Ok, "02:00"), up).unwrap();
+        let o = s.open().unwrap().unwrap();
+        assert!(o.groups.is_empty() && o.problems.iter().all(|p| p.group.is_none()));
     }
 
     #[test]
