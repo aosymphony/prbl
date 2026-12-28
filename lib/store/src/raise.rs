@@ -40,10 +40,14 @@ pub enum Outcome {
 }
 
 /// Raise one state into the store; `source` is who raised it.
+///
+/// Raises of several processes take turns (the store's lock file): two runs
+/// that fail in the same moment both stay open.
 pub fn raise(store: &ProblemStore, source: &str, r: &Raise) -> Result<Outcome, String> {
     if r.key.trim().is_empty() || r.asset.trim().is_empty() {
         return Err("an occurrence needs a key and an asset".into());
     }
+    let _turn = turn(store)?;
     let mut open = store.open()?.unwrap_or_default();
     let was_open = open.problems.iter().any(|p| p.trigger_id == r.key && p.asset == r.asset && p.resolved_at.is_none());
     let to = if r.state == HealthState::Problem { HealthState::Problem } else { HealthState::Ok };
@@ -61,6 +65,18 @@ pub fn raise(store: &ProblemStore, source: &str, r: &Raise) -> Result<Outcome, S
     store.record(&Entry::of(&tr, source))?;
     Ok(outcome)
 }
+
+/// The store's lock, held until the file is dropped.
+fn turn(store: &ProblemStore) -> Result<std::fs::File, String> {
+    let p = store.dir().join(LOCK);
+    let named = |e: std::io::Error| format!("{}: {e}", p.display());
+    std::fs::create_dir_all(store.dir()).map_err(named)?;
+    let f = std::fs::OpenOptions::new().create(true).append(true).open(&p).map_err(named)?;
+    f.lock().map_err(named)?;
+    Ok(f)
+}
+
+const LOCK: &str = ".raise.lock";
 
 #[derive(Deserialize)]
 struct Webhook {
@@ -150,6 +166,21 @@ mod tests {
         let kinds: Vec<Kind> = s.ledger().iter().map(|e| e.kind).collect();
         assert_eq!(kinds, [Kind::Opened, Kind::Resolved]);
         assert_eq!(s.ledger()[0].by, "wfen");
+    }
+
+    #[test]
+    fn raises_at_the_same_moment_all_stay() {
+        let d = tempfile::tempdir().unwrap();
+        let threads: Vec<_> = (0..16)
+            .map(|i| {
+                let s = ProblemStore::under(d.path(), "migr", "migrations");
+                std::thread::spawn(move || raise(&s, "migr", &Raise { key: format!("migr:{i}"), ..r(HealthState::Problem, "01:00") }).unwrap())
+            })
+            .collect();
+        assert!(threads.into_iter().all(|t| t.join().unwrap() == Outcome::Opened));
+        let s = ProblemStore::under(d.path(), "migr", "migrations");
+        assert_eq!(s.open().unwrap().unwrap().problems.len(), 16);
+        assert_eq!(s.ledger().len(), 16);
     }
 
     #[test]

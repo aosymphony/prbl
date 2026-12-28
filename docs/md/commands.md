@@ -55,8 +55,8 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 ## The store
 
 - One store per source and scope: `$AO_DATA/state/prbl/<source>/<scope>`.
-- A source is who raises: a family (`moni`, `wfen`) or a foreign source (`alertmanager`, a name of your own).
-- A scope is one store of a source: moni's `watch` and `watch-family-<family>`, wfen's `runs`, a raise's `raised`.
+- A source is who raises: a family (`moni`, `wfen`, `migr`) or a foreign source (`alertmanager`, a name of your own).
+- A scope is one store of a source: moni's `watch` and `watch-family-<family>`, wfen's `runs`, migr's `migrations`, a raise's `raised`.
 - `problems.json`: the open occurrences and the groups as the source last saved them.
 - `acks.jsonl`: the acknowledgements.
 - `ledger.jsonl`: every change of every occurrence, who and when.
