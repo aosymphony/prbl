@@ -55,8 +55,8 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 ## The store
 
 - One store per source and scope: `$AO_DATA/state/prbl/<source>/<scope>`.
-- A source is who raises: a family (`moni`, `wfen`) or a foreign source (`alertmanager`, a name of your own).
-- A scope is one store of a source: moni's `watch` and `watch-family-<family>`, wfen's `runs`, a raise's `raised`.
+- A source is who raises: a family (`moni`, `wfen`, `migr`) or a foreign source (`alertmanager`, a name of your own).
+- A scope is one store of a source: moni's `watch` and `watch-family-<family>`, wfen's `runs`, migr's `migrations`, a raise's `raised`.
 - `problems.json`: the open occurrences and the groups as the source last saved them.
 - `acks.jsonl`: the acknowledgements.
 - `ledger.jsonl`: every change of every occurrence, who and when.
@@ -103,6 +103,7 @@ aoex prbl list groups [--source S] [--scope C] [--json true]
 
 - Lists the groups each source keeps: the occurrences that belong together.
 - A group is the source's correlated event: its rule, its key, the root asset and the assets folded under it, first and last seen.
+- A source that raises one problem at a time groups by the asset and by what the asset depends on (migr: a migration's target depends on its source), within a day.
 - `--json`: `{unread, count, groups: [{id, rule, key, count, first_seen, last_seen, members, root, symptoms, state, window, source, scope, occurrences}]}`.
 
 ## show group
