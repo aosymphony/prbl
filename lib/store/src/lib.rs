@@ -129,21 +129,34 @@ impl ProblemStore {
         self.record(&Entry { at: ack.at, kind: Kind::Acknowledged, trigger: ack.trigger.clone(), asset: ack.asset.clone(), by: ack.by.clone(), severity: None, text: String::new() })
     }
 
-    /// Save the open problems and their groups (atomically).
+    /// Save the open problems and their groups: whole, and on the disk when
+    /// this returns.
     pub fn save_open(&self, open: &OpenProblems) -> Result<(), String> {
         fs::create_dir_all(&self.dir).map_err(|e| format!("{}: {e}", self.dir.display()))?;
         let tmp = self.dir.join(format!(".{PROBLEMS}.{}", std::process::id()));
         let json = serde_json::to_vec_pretty(open).map_err(|e| e.to_string())?;
-        fs::write(&tmp, json).map_err(|e| format!("{}: {e}", tmp.display()))?;
-        fs::rename(&tmp, self.dir.join(PROBLEMS)).map_err(|e| format!("{}: {e}", self.dir.display()))
+        // the bytes before the name, the name before "saved": a node that
+        // loses its power has the old set or the new one, never an empty file
+        fs::File::create(&tmp).and_then(|mut f| f.write_all(&json).and_then(|_| f.sync_all())).map_err(|e| format!("{}: {e}", tmp.display()))?;
+        fs::rename(&tmp, self.dir.join(PROBLEMS)).and_then(|_| fs::File::open(&self.dir)?.sync_all()).map_err(|e| format!("{}: {e}", self.dir.display()))
     }
 
-    /// What was last saved; none before the first save. An empty file (an
-    /// interrupted first write) is none too.
+    /// The open problems as the ledger tells them (no groups: the next raise
+    /// makes them again); none when the ledger is empty too.
+    fn from_ledger(&self) -> Option<OpenProblems> {
+        let entries = self.ledger();
+        let saved_at = entries.last().map(|e| e.at)?;
+        let problems = replay(&entries).into_iter().filter(|p| p.resolved_at.is_none()).collect();
+        Some(OpenProblems { problems, groups: Vec::new(), saved_at: Some(saved_at) })
+    }
+
+    /// What was last saved; none before the first save. An empty file (a
+    /// node that lost its power while it was written) says nothing: the
+    /// ledger does.
     pub fn open(&self) -> Result<Option<OpenProblems>, String> {
         let p = self.dir.join(PROBLEMS);
         match fs::read_to_string(&p) {
-            Ok(t) if t.trim().is_empty() => Ok(None),
+            Ok(t) if t.trim().is_empty() => Ok(self.from_ledger()),
             Ok(t) => serde_json::from_str(&t).map(Some).map_err(|e| format!("{}: {e}", p.display())),
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
             Err(e) => Err(format!("{}: {e}", p.display())),
@@ -154,7 +167,7 @@ impl ProblemStore {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use prbl_lib_core::Severity;
+    use prbl_lib_core::{HealthState, Severity};
 
     fn ack(t: &str) -> Ack {
         Ack { trigger: t.into(), asset: "a".into(), at: "2026-11-11T10:00:00Z".parse().unwrap(), by: "ann".into() }
@@ -219,5 +232,21 @@ mod tests {
         assert_eq!(back.saved_at, Some(at));
         fs::write(d.path().join(PROBLEMS), "").unwrap();
         assert!(s.open().unwrap().is_none());
+    }
+
+    #[test]
+    fn an_emptied_file_does_not_end_the_open_problems() {
+        let d = tempfile::tempdir().unwrap();
+        let s = ProblemStore::at(d.path());
+        let r = |key: &str, state| Raise { key: key.into(), asset: "db1".into(), severity: Severity::Critical, state, at: "2026-11-11T10:00:00Z".parse().unwrap() };
+        for (k, st) in [("disk", HealthState::Problem), ("net", HealthState::Problem), ("net", HealthState::Ok)] {
+            raise(&s, "moni", &r(k, st)).unwrap();
+        }
+        fs::write(d.path().join(PROBLEMS), "").unwrap();
+        let open = s.open().unwrap().expect("the ledger has them");
+        assert_eq!(open.problems.iter().map(|p| p.trigger_id.as_str()).collect::<Vec<_>>(), ["disk"]);
+        // and it stays open through the next raise of another one
+        raise(&s, "moni", &r("cpu", HealthState::Problem)).unwrap();
+        assert_eq!(s.open().unwrap().unwrap().problems.len(), 2);
     }
 }

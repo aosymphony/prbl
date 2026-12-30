@@ -3,7 +3,8 @@
 //!
 //! - an entry is one line, appended and synced; a line that is not one is
 //!   skipped on reading, the rest stays readable;
-//! - the kinds: `opened`, `resolved` (the transitions), `acknowledged`,
+//! - the kinds: `opened`, `resolved` (the transitions), `worsened` (an open
+//!   one raised again with a higher severity), `acknowledged`,
 //!   `noted`, `suppressed`, `grouped`, `attributed`, `evidence`;
 //! - [`replay`] folds the transitions of the ledger into the occurrences: a
 //!   replay of the ledger equals what the store keeps;
@@ -26,6 +27,7 @@ const LEDGER: &str = "ledger.jsonl";
 pub enum Kind {
     Opened,
     Resolved,
+    Worsened,
     Acknowledged,
     Noted,
     Suppressed,
@@ -39,6 +41,7 @@ impl Kind {
         match self {
             Kind::Opened => "opened",
             Kind::Resolved => "resolved",
+            Kind::Worsened => "worsened",
             Kind::Acknowledged => "acknowledged",
             Kind::Noted => "noted",
             Kind::Suppressed => "suppressed",
@@ -120,6 +123,12 @@ pub fn replay(entries: &[Entry]) -> Vec<Problem> {
         let to = match e.kind {
             Kind::Opened => HealthState::Problem,
             Kind::Resolved => HealthState::Ok,
+            Kind::Worsened => {
+                if let (Some(p), Some(s)) = (out.iter_mut().rev().find(|p: &&mut Problem| p.trigger_id == e.trigger && p.asset == e.asset && p.resolved_at.is_none()), e.severity) {
+                    p.severity = p.severity.max(s);
+                }
+                continue;
+            }
             _ => continue,
         };
         let tr = Transition { trigger_id: e.trigger.clone(), asset: e.asset.clone(), from: HealthState::Ok, to, at: e.at, severity: e.severity.unwrap_or_default() };

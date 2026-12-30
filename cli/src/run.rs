@@ -276,6 +276,7 @@ fn outcome_str(o: Outcome) -> &'static str {
     match o {
         Outcome::Opened => "opened",
         Outcome::Resolved => "resolved",
+        Outcome::Worsened => "worsened",
         Outcome::Unchanged => "unchanged",
     }
 }
@@ -383,6 +384,10 @@ fn raise_file(source: &str, scope: &str, file: &str, dry: bool, j: bool) -> Res 
     };
     let count = |o: Outcome| outcomes.iter().filter(|x| **x == o).count().to_string();
     let (opened, resolved, unchanged) = (count(Outcome::Opened), count(Outcome::Resolved), count(Outcome::Unchanged));
+    let unchanged = match outcomes.iter().filter(|o| **o == Outcome::Worsened).count() {
+        0 => unchanged,
+        n => format!("{unchanged} unchanged, {n} worsened"),
+    };
     if dry {
         say(8120, &[("command", "aoex prbl raise occurrences"), ("summary", &format!("{file} into {source}/{scope}: {opened} would be opened, {resolved} resolved, {unchanged} would stay as they are"))]);
     } else {
