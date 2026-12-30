@@ -3,7 +3,7 @@
 //! source last saved them, the resolved ones from its ledger), its groups,
 //! and what a list of raises would do to it. Nothing here writes.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use chrono::{DateTime, NaiveDate, Utc};
@@ -178,17 +178,21 @@ pub fn moment(s: &str) -> Option<DateTime<Utc>> {
 /// the store's own rule (`prbl_lib_store::raise`): `problem` opens once,
 /// `ok` resolves what is open, all else changes nothing.
 pub fn plan(open: &[Problem], raises: &[Raise]) -> Vec<Outcome> {
-    let mut now: BTreeSet<(String, String)> = open.iter().filter(|p| p.resolved_at.is_none()).map(|p| (p.trigger_id.clone(), p.asset.clone())).collect();
+    let mut now: BTreeMap<(String, String), Severity> = open.iter().filter(|p| p.resolved_at.is_none()).map(|p| ((p.trigger_id.clone(), p.asset.clone()), p.severity)).collect();
     raises
         .iter()
         .map(|r| {
             let k = (r.key.clone(), r.asset.clone());
-            match (now.contains(&k), r.state == HealthState::Problem) {
-                (false, true) => {
-                    now.insert(k);
+            match (now.get(&k).copied(), r.state == HealthState::Problem) {
+                (None, true) => {
+                    now.insert(k, r.severity);
                     Outcome::Opened
                 }
-                (true, false) => {
+                (Some(s), true) if s < r.severity => {
+                    now.insert(k, r.severity);
+                    Outcome::Worsened
+                }
+                (Some(_), false) => {
                     now.remove(&k);
                     Outcome::Resolved
                 }

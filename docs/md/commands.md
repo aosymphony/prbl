@@ -150,7 +150,7 @@ aoex prbl raise occurrence --source S --key K --asset A [--severity info|warning
 - Each change is a ledger entry; who = the source.
 - The store is the source's scope; `--scope` is `raised` by default.
 - `--dry-run true`: `PRBL8120I` says what would change; nothing is written and no store is made.
-- `--json`: `{key, asset, severity, state, at, outcome, source, scope, dry_run}`; `outcome` is `opened`, `resolved` or `unchanged`.
+- `--json`: `{key, asset, severity, state, at, outcome, source, scope, dry_run}`; `outcome` is `opened`, `resolved`, `worsened` (open already, its severity went up) or `unchanged`.
 
 ## raise occurrences
 
@@ -159,7 +159,7 @@ aoex prbl raise occurrences --source S --file F [--scope C] [--dry-run true] [--
 ```
 
 - Raises a file of states: the whole file or nothing of it.
-- An Alertmanager webhook body: `{"alerts": [...]}`, each with `status` (`firing` or `resolved`), `labels.alertname` (the key), `labels.instance` or `labels.job` (the asset), `labels.severity`, `startsAt`, `endsAt`.
+- An Alertmanager webhook body: `{"alerts": [...]}`, each with `status` (`firing` or `resolved`), `labels.alertname` (the key; labels that tell two alerts of one name on one asset apart stand behind it, `DiskFull{device=sda1}`), `labels.instance` or `labels.job` (the asset), `labels.severity`, `startsAt`, `endsAt`.
 - JSONL: one `{"key", "asset", "severity", "state", "at"}` per line; `state` is `problem` or `ok`; a line without `at` is now.
 - `--file -` reads the input.
 - A fault is named with its line or its state (`PRBL1008E`), exit 3, and nothing of the file is raised.
