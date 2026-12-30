@@ -5,6 +5,7 @@
 name: list recurring
 kind: atomic
 group: execute
+after_loss: repeatable
 description: |-
   What went wrong more than once: the openings per source and key, with reopenings, assets, first and last seen
 runner: shell

@@ -5,6 +5,7 @@
 name: show ledger
 kind: atomic
 group: execute
+after_loss: repeatable
 description: |-
   The ledger: every change of every occurrence, who and when, the oldest first
 runner: shell

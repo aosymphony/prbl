@@ -5,6 +5,7 @@
 name: show group
 kind: atomic
 group: execute
+after_loss: repeatable
 description: |-
   One group: its rule, key, root and times, and the occurrences in it
 runner: shell

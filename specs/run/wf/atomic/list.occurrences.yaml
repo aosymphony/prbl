@@ -5,6 +5,7 @@
 name: list occurrences
 kind: atomic
 group: execute
+after_loss: repeatable
 description: |-
   The occurrences of every source: what is open, what was resolved, how bad, since when
 runner: shell

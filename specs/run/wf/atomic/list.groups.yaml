@@ -5,6 +5,7 @@
 name: list groups
 kind: atomic
 group: execute
+after_loss: repeatable
 description: |-
   The groups each source keeps: the occurrences that belong together, with their rule and root
 runner: shell

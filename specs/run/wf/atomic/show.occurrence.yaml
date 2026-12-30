@@ -5,6 +5,7 @@
 name: show occurrence
 kind: atomic
 group: execute
+after_loss: repeatable
 description: |-
   One occurrence: its state, severity and times, the earlier ones of the same key and asset, and its ledger entries
 runner: shell
