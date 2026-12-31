@@ -15,7 +15,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 |---|---|---|
 | CLI scenarios | `specs/test/cli/scenarios.tab` | 2 cases in 2 scenario files |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 2 |
-| unit tests | `#[test]` in the crates' `src/` | 37 |
+| unit tests | `#[test]` in the crates' `src/` | 41 |
 | integration tests | `#[test]` in the crates' `tests/` | 6 |
 
 ### Rust tests per crate
@@ -25,7 +25,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | `aoex-prbl` | 12 | 6 | 0 |
 | `prbl-lib-core` | 6 | 0 | 0 |
 | `prbl-lib-escalate` | 8 | 0 | 0 |
-| `prbl-lib-store` | 11 | 0 | 0 |
+| `prbl-lib-store` | 15 | 0 | 0 |
 
 ## 2. The commands and their tests
 
@@ -65,6 +65,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list recurring` | integration | `aoex-prbl` `an_occurrence_is_shown_with_its_ledger_and_counted_as_recurring` | test | an occurrence is shown with its ledger and counted as recurring |
 | `raise occurrence` | cli | `raise-occurrences` | asserted | prbl raise occurrence + raise occurrences — the dry run writes nothing (PRBL8120I), problem opens once (PRBL1006I, then PRBL1007I), ok resolves, the ledger names the source |
 | `raise occurrence` | unit | `aoex-prbl` `a_name_is_what_may_be_a_directory` | test | a name is what may be a directory |
+| `raise occurrence` | unit | `prbl-lib-store` `an_open_occurrence_that_gets_worse_says_so` | test | an open occurrence that gets worse says so |
 | `raise occurrence` | unit | `prbl-lib-store` `occurrences_on_an_asset_and_on_what_depends_on_it_are_one_group` | test | occurrences on an asset and on what depends on it are one group |
 | `raise occurrence` | integration | `raise-occurrences` | asserted | prbl raise occurrence + raise occurrences — the dry run writes nothing (PRBL8120I), problem opens once (PRBL1006I, then PRBL1007I), ok resolves, the ledger names the source |
 | `raise occurrence` | integration | `aoex-prbl` `a_raise_opens_once_resolves_and_is_listed` | test | a raise opens once resolves and is listed |
@@ -72,6 +73,8 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `raise occurrences` | cli | `raise-occurrences` | asserted | prbl raise occurrence + raise occurrences — the dry run writes nothing (PRBL8120I), problem opens once (PRBL1006I, then PRBL1007I), ok resolves, the ledger names the source |
 | `raise occurrences` | unit | `aoex-prbl` `the_plan_of_a_list_of_raises_is_what_the_store_then_does` | test | the plan of a list of raises is what the store then does |
 | `raise occurrences` | unit | `aoex-prbl` `a_state_without_a_key_or_with_a_control_character_is_refused` | test | a state without a key or with a control character is refused |
+| `raise occurrences` | unit | `prbl-lib-store` `two_disks_of_one_host_are_two_problems` | test | two disks of one host are two problems |
+| `raise occurrences` | unit | `prbl-lib-store` `an_open_occurrence_that_gets_worse_says_so` | test | an open occurrence that gets worse says so |
 | `raise occurrences` | unit | `prbl-lib-store` `occurrences_on_an_asset_and_on_what_depends_on_it_are_one_group` | test | occurrences on an asset and on what depends on it are one group |
 | `raise occurrences` | integration | `raise-occurrences` | asserted | prbl raise occurrence + raise occurrences — the dry run writes nothing (PRBL8120I), problem opens once (PRBL1006I, then PRBL1007I), ok resolves, the ledger names the source |
 | `raise occurrences` | integration | `aoex-prbl` `a_file_is_raised_whole_or_not_at_all` | test | a file is raised whole or not at all |
