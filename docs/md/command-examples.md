@@ -84,7 +84,7 @@ aoex prbl show ledger --json true
 
 Shows: `--json true`. Result: Exit 0; 3 --since is not a moment, or the store does not hold. Tested in [`prbl-read`](../../specs/test/cli/wf/prbl-read.yaml).
 
-**Only this source's; Only the entries of this key**
+**Only this source's; only the entries of this key**
 
 ```sh
 aoex prbl show ledger --source moni --key disk-full --asset db2
@@ -110,7 +110,7 @@ aoex prbl list occurrences --json true
 
 Shows: `--json true`. Result: Exit 0; 3 the store does not hold. Tested in [`prbl-read`](../../specs/test/cli/wf/prbl-read.yaml).
 
-**Only one state; Only this source's**
+**Only one state; only this source's**
 
 ```sh
 aoex prbl list occurrences --source backup --state all
@@ -152,7 +152,7 @@ aoex prbl show occurrence --source wfen --key wfen:nightly-backup
 
 Result: Exit 0; 3 there is no such occurrence. Tested in [`prbl-read`](../../specs/test/cli/wf/prbl-read.yaml).
 
-**JSON instead of lines; The asset it is wrong on**
+**JSON instead of lines; set the asset**
 
 ```sh
 aoex prbl show occurrence --source moni --key disk-full --asset db1 --json true
@@ -178,7 +178,7 @@ aoex prbl list recurring
 
 Result: Exit 0; 3 the store does not hold. Checked against the command's parameters.
 
-**Over this many days; Only what opened at least so often**
+**Over this many days; only what opened at least so often**
 
 ```sh
 aoex prbl list recurring --days 90 --min 3
@@ -222,7 +222,7 @@ aoex prbl raise occurrence --source backup --key nightly-copy --asset nas1 --sta
 
 Shows: `--json true`. Tested in [`raise-occurrences`](../../specs/test/cli/wf/raise-occurrences.yaml).
 
-**Only one severity**
+**For severity `critical`**
 
 ```sh
 aoex prbl raise occurrence \

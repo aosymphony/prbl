@@ -22,7 +22,7 @@ commands:
     result: 'Exit 0; 3 the store does not hold'
     proof: run
     scenario: prbl-read
-  - title: 'Only one state; Only this source''s'
+  - title: 'Only one state; only this source''s'
     call: 'aoex prbl list occurrences --source backup --state all'
     shows: '`--source`, `--state all`'
     proof: run
@@ -48,7 +48,7 @@ commands:
     shows: 'the shortest call'
     result: 'Exit 0; 3 the store does not hold'
     proof: parsed
-  - title: 'Over this many days; Only what opened at least so often'
+  - title: 'Over this many days; only what opened at least so often'
     call: 'aoex prbl list recurring --days 90 --min 3'
     shows: '`--days`, `--min`'
     proof: parsed
@@ -75,7 +75,7 @@ commands:
     shows: '`--json true`'
     proof: run
     scenario: raise-occurrences
-  - title: 'Only one severity'
+  - title: 'For severity `critical`'
     call: 'aoex prbl raise occurrence --source backup --key nightly-copy --asset nas1 --severity critical --state problem'
     shows: '`--severity critical`'
     proof: run
@@ -117,7 +117,7 @@ commands:
     result: 'Exit 0; 3 --since is not a moment, or the store does not hold'
     proof: run
     scenario: prbl-read
-  - title: 'Only this source''s; Only the entries of this key'
+  - title: 'Only this source''s; only the entries of this key'
     call: 'aoex prbl show ledger --source moni --key disk-full --asset db2'
     shows: '`--source`, `--key`, `--asset`'
     proof: run
@@ -134,7 +134,7 @@ commands:
     result: 'Exit 0; 3 there is no such occurrence'
     proof: run
     scenario: prbl-read
-  - title: 'JSON instead of lines; The asset it is wrong on'
+  - title: 'JSON instead of lines; set the asset'
     call: 'aoex prbl show occurrence --source moni --key disk-full --asset db1 --json true'
     shows: '`--asset`, `--json true`'
     proof: run
