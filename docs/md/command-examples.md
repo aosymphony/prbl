@@ -5,7 +5,7 @@ title: PRBL — examples of every command
 
 # PRBL: examples of every command
 
-8 commands, 26 examples. Find the task in the list, copy the call, change the names.
+8 commands, 25 examples. Find the task in the list, copy the call, change the names.
 
 Names, paths and addresses are examples (`example.com`, `192.0.2.x`, `/srv/demo`). A secret is always a reference (`safe://…`, `file:…`, `env:…`), never a value.
 
@@ -79,10 +79,10 @@ Shows: `--json true`. Tested in [`prbl-read`](../../specs/test/cli/wf/prbl-read.
 **The ledger: every change of every occurrence, who and when, the oldest first**
 
 ```sh
-aoex prbl show ledger
+aoex prbl show ledger --json true
 ```
 
-Result: Exit 0; 3 --since is not a moment, or the store does not hold. Checked against the command's parameters.
+Shows: `--json true`. Result: Exit 0; 3 --since is not a moment, or the store does not hold. Tested in [`prbl-read`](../../specs/test/cli/wf/prbl-read.yaml).
 
 **Only this source's; Only the entries of this key**
 
@@ -91,14 +91,6 @@ aoex prbl show ledger --source moni --key disk-full --asset db2
 ```
 
 Shows: `--source`, `--key`, `--asset`. Tested in [`prbl-read`](../../specs/test/cli/wf/prbl-read.yaml).
-
-**JSON instead of the table**
-
-```sh
-aoex prbl show ledger --json true
-```
-
-Shows: `--json true`. Tested in [`prbl-read`](../../specs/test/cli/wf/prbl-read.yaml).
 
 **Only what happened since a day**
 
@@ -113,18 +105,18 @@ Shows: `--since`. Tested in [`prbl-read`](../../specs/test/cli/wf/prbl-read.yaml
 **The occurrences of every source**
 
 ```sh
-aoex prbl list occurrences
+aoex prbl list occurrences --json true
 ```
 
-Result: Exit 0; 3 the store does not hold. Checked against the command's parameters.
+Shows: `--json true`. Result: Exit 0; 3 the store does not hold. Tested in [`prbl-read`](../../specs/test/cli/wf/prbl-read.yaml).
 
-**Only one state; JSON instead of the table**
+**Only one state; Only this source's**
 
 ```sh
-aoex prbl list occurrences --source alertmanager --state all --json true
+aoex prbl list occurrences --source backup --state all
 ```
 
-Shows: `--source`, `--state all`, `--json true`. Tested in [`raise-occurrences`](../../specs/test/cli/wf/raise-occurrences.yaml).
+Shows: `--source`, `--state all`. Tested in [`raise-occurrences`](../../specs/test/cli/wf/raise-occurrences.yaml).
 
 **Only one state**
 

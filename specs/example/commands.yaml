@@ -17,13 +17,14 @@ commands:
     proof: parsed
   list occurrences:
   - title: 'The occurrences of every source'
-    call: 'aoex prbl list occurrences'
-    shows: 'the shortest call'
+    call: 'aoex prbl list occurrences --json true'
+    shows: '`--json true`'
     result: 'Exit 0; 3 the store does not hold'
-    proof: parsed
-  - title: 'Only one state; JSON instead of the table'
-    call: 'aoex prbl list occurrences --source alertmanager --state all --json true'
-    shows: '`--source`, `--state all`, `--json true`'
+    proof: run
+    scenario: prbl-read
+  - title: 'Only one state; Only this source''s'
+    call: 'aoex prbl list occurrences --source backup --state all'
+    shows: '`--source`, `--state all`'
     proof: run
     scenario: raise-occurrences
   - title: 'Only one state'
@@ -111,18 +112,14 @@ commands:
     scenario: prbl-read
   show ledger:
   - title: 'The ledger: every change of every occurrence, who and when, the oldest first'
-    call: 'aoex prbl show ledger'
-    shows: 'the shortest call'
+    call: 'aoex prbl show ledger --json true'
+    shows: '`--json true`'
     result: 'Exit 0; 3 --since is not a moment, or the store does not hold'
-    proof: parsed
+    proof: run
+    scenario: prbl-read
   - title: 'Only this source''s; Only the entries of this key'
     call: 'aoex prbl show ledger --source moni --key disk-full --asset db2'
     shows: '`--source`, `--key`, `--asset`'
-    proof: run
-    scenario: prbl-read
-  - title: 'JSON instead of the table'
-    call: 'aoex prbl show ledger --json true'
-    shows: '`--json true`'
     proof: run
     scenario: prbl-read
   - title: 'Only what happened since a day'
